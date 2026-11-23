@@ -4,6 +4,7 @@
 		<TargetFramework>net6.0</TargetFramework>
 		<EnableHarmony>true</EnableHarmony>
 		<LangVersion>Latest</LangVersion>
+		<BundleExtraAssemblies>ThirdParty</BundleExtraAssemblies>
 	</PropertyGroup>
 
 	<PropertyGroup>
@@ -20,9 +21,11 @@
 
 	<ItemGroup>
 		<PackageReference Include="Leclair.Stardew.ModManifestBuilder" Version="2.3.1" />
-		<PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.1.1" />
+		<PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
 		<Reference Include="Newtonsoft.Json" HintPath="$(GamePath)\smapi-internal\Newtonsoft.Json.dll" private="false" />
 		<Reference Include="BmFont" HintPath="$(GamePath)\BmFont.dll" private="false" />
 		<SMAPIDependency Include="PeacefulEnd.AlternativeTextures" Required="false" />
+		<Content Include="..\HappyHomeDesigner.AlternativeTextures\bin\$(Configuration)\net6.0\HappyHomeDesigner.AlternativeTextures.dll" 
+				 IsAssembly="true" CopyToOutputDirectory="IfDifferent" />
 	</ItemGroup>
 </Project>
