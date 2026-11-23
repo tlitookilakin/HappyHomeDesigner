@@ -10,7 +10,9 @@ using StardewValley;
 using System;
 using System.Linq;
 using SConstants = StardewModdingAPI.Constants;
+using System.Runtime.CompilerServices;
 
+[assembly: InternalsVisibleTo("HappyHomeDesigner.AlternativeTextures")]
 namespace HappyHomeDesigner
 {
 	public class ModEntry : Mod
@@ -34,6 +36,8 @@ namespace HappyHomeDesigner
 			i18n = Helper.Translation;
 			config = Helper.ReadConfig<Config>();
 			api = new();
+
+			PluginLoader.Init(Helper);
 
 			helper.Events.GameLoop.GameLaunched += Launched;
 			helper.Events.Input.ButtonPressed += OnButtonPressed;
