@@ -4,7 +4,6 @@ using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Netcode;
-using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Objects;
@@ -70,6 +69,7 @@ namespace HappyHomeDesigner.Patches
 			);
 		}
 
+		[HarmonyBefore("bubuge.CommercializationOfStardewValley")]
 		private static IEnumerable<CodeInstruction> InjectDepth(IEnumerable<CodeInstruction> source)
 		{
 			var il = new CodeMatcher(source);

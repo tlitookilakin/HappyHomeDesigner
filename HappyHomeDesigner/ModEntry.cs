@@ -8,6 +8,7 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using System;
+using System.Linq;
 
 namespace HappyHomeDesigner
 {
@@ -21,6 +22,10 @@ namespace HappyHomeDesigner
 		internal static ITranslationHelper i18n;
 		internal static API api;
 
+		private static readonly string[] greylist = [
+			"bubuge.CommercializationOfStardewValley"
+		];
+
 		public override void Entry(IModHelper helper)
 		{
 			LoggerInstanceInitialize(Monitor);
@@ -29,6 +34,8 @@ namespace HappyHomeDesigner
 			i18n = Helper.Translation;
 			config = Helper.ReadConfig<Config>();
 			api = new();
+
+			WallOfShame(helper);
 
 			helper.Events.GameLoop.GameLaunched += Launched;
 			helper.Events.Input.ButtonPressed += OnButtonPressed;
@@ -115,6 +122,16 @@ namespace HappyHomeDesigner
 			AltTex.Apply(harmony);
 			Compat.Apply(harmony);
 			PreciseFurniture.Apply(harmony);
+		}
+
+		private static void WallOfShame(IModHelper Helper)
+		{
+			var active = greylist.Where(Helper.ModRegistry.IsLoaded).ToList();
+
+			if (active.Count is 0)
+				return;
+
+			LogInfo(string.Format(Helper.Translation.Get("logging.aiModWarning"), active.Count, string.Join(", ", active)));
 		}
 	}
 }

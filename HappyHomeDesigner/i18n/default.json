@@ -122,5 +122,6 @@
 	"config.MoveBack.name": "Move Backward",
 	"config.MoveBack.desc": "When furniture is overlapping, moves it down one layer if possible.",
 	"config.AllowOverlap.name": "Allow Overlap",
-	"config.AllowOverlap.desc": "When enabled, allows overlapping furniture and layer rugs and wall decor."
+	"config.AllowOverlap.desc": "When enabled, allows overlapping furniture and layer rugs and wall decor.",
+	"logging.aiModWarning": "Detected {0} AI mod(s) which may interfere with Happy Home Designer.\nIf you are having issues, please try removing these before reporting a bug:\n{1}"
 }
