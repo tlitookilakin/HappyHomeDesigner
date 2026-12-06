@@ -519,5 +519,10 @@ namespace HappyHomeDesigner.Framework
 				}
 			}
 		}
+
+		public static T BindWith<T>(this Delegate d, object ctx) where T : Delegate
+		{
+			return d.Method.CreateDelegate<T>(ctx);
+		}
 	}
 }

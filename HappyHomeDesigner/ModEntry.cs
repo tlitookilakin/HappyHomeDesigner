@@ -9,13 +9,13 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using System;
 using System.Linq;
+using SConstants = StardewModdingAPI.Constants;
 
 namespace HappyHomeDesigner
 {
 	public class ModEntry : Mod
 	{
-		public const string MOD_ID = "tlitookilakin.HappyHomeDesigner";
-		public static readonly bool ANDROID = Constants.TargetPlatform is GamePlatform.Android;
+		public static readonly bool ANDROID = SConstants.TargetPlatform is GamePlatform.Android;
 
 		internal static IModHelper helper;
 		internal static Config config;

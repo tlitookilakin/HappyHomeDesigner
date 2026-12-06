@@ -9,6 +9,7 @@ using StardewValley.GameData.Objects;
 using StardewValley.GameData.Powers;
 using StardewValley.GameData.Shops;
 using StardewValley.GameData.Tools;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -16,200 +17,184 @@ namespace HappyHomeDesigner.Framework
 {
 	internal class AssetManager
 	{
-		private const string MOD_ID = ModEntry.MOD_ID;
+		private static bool IsClientMode
+		{
+			get;
+			set
+			{
+				if (field == value)
+					return;
 
-		public const string CATALOGUE_ID = MOD_ID + "_Catalogue";
-		public const string COLLECTORS_ID = MOD_ID + "_CollectorsCatalogue";
-		public const string DELUXE_ID = MOD_ID + "_DeluxeCatalogue";
-		public const string CARD_ID = MOD_ID + "_MembershipCard";
-		public const string CARD_MAIL = MOD_ID + "_CardMail";
-		public const string CARD_FLAG = MOD_ID + "_IsCollectorMember";
-		public const string PORTABLE_ID = MOD_ID + "_HandCatalogue";
-		public const string FAIRY_MAIL = MOD_ID + "_FairyMail";
-		public const string BLUEPRINT_ID = MOD_ID + "_BlueprintBook";
+				field = value;
 
-		public const string TEXTURE_PATH = "Mods/" + MOD_ID + "/Catalogue";
-		public const string UI_PATH = "Mods/" + MOD_ID + "/UI";
-		public const string MAIL_BG = "Mods/" + MOD_ID + "/Mail";
-		public const string OVERLAY_TEXTURE = "Mods/" + MOD_ID + "/Overlay";
-		public const string TEXT_PATH = "Mods/" + MOD_ID + "/Strings";
-		public const string COLLECTIONS = "Mods/" + MOD_ID + "/Collections";
-
-		private static ITranslationHelper i18n;
-		private static bool IsClientMode;
-		private static readonly string[] ServerRequired = 
-			["Data/Furniture", "Data/Powers", "Data/Shops", "Data/Mail", "Data/Tools"];
+				foreach (var asset in rawAssets)
+					if (asset.IsServer)
+						asset.Invalidate(true);
+			}
+		}
 
 		private static readonly string[] RareCatalogueShops = 
 			["JunimoFurnitureCatalogue", "TrashFurnitureCatalogue", "RetroFurnitureCatalogue", "WizardFurnitureCatalogue", "JojaFurnitureCatalogue"];
 
-		private static Dictionary<string, string> localFurniture;
-		private static Dictionary<string, JToken> localItems;
-		private static IGameContentHelper gameContent;
+		public static bool ClientMode => IsClientMode;
 
+		#region asset storage
+
+		/// <summary>Vanilla flipping book sprite</summary>
 		public static Texture2D BookSpriteSheet
-			=> bookSprite ??= gameContent.Load<Texture2D>("LooseSprites/Book_Animation");
-		private static Texture2D bookSprite;
+			=> bookSprite.Value;
+		private static Asset<Texture2D> bookSprite;
 
-		public static Dictionary<string, StyleCollection> Collections
-			=> collections ??= gameContent.Load<Dictionary<string, StyleCollection>>(COLLECTIONS);
-		private static Dictionary<string, StyleCollection> collections;
+		/// <summary>Style collections asset</summary>
+		public static Dictionary<string, StyleCollection> Collections 
+			=> collections.Value;
+		private static Asset<Dictionary<string, StyleCollection>> collections;
+
+		/// <summary>Menu Texture</summary>
+		public static Texture2D MenuTexture
+			=> menuTexture.Value;
+		private static Asset<Texture2D> menuTexture;
+
+		/// <summary>Overlay Texture</summary>
+		public static Texture2D OverlayTexture
+			=> overlayTexture.Value;
+		private static Asset<Texture2D> overlayTexture;
+
+		#endregion
+
+		// asset handling
+		private static readonly Dictionary<IAssetName, IAsset> assets = [];
+		private static readonly Dictionary<string, IAsset> caches = [];
+		private static readonly IAsset[] rawAssets = [
+			new Asset<Texture2D>("ui", $"Mods/{MOD_ID}/UI", false, load: LoadUI, priority: AssetLoadPriority.Exclusive),
+			new Asset<Texture2D>("items", $"Mods/{MOD_ID}/Catalogue", false, "assets/catalog.png"),
+			new Asset<Texture2D>("mailbg", $"Mods/{MOD_ID}/Mail", false, "assets/mail.png"),
+			new Asset<Texture2D>("overlay", $"Mods/{MOD_ID}/Overlay", false, "assets/season_overlay.png"),
+			new Asset<Dictionary<string, string>>("strings", $"Mods/{MOD_ID}/Strings", false, load: () => new Dictionary<string, string>(TranslationKeys)),
+			new Asset<Dictionary<string, StyleCollection>>(
+				"collections", $"Mods/{MOD_ID}/Collections", false,
+				load: () => new Dictionary<string, StyleCollection>(StringComparer.OrdinalIgnoreCase)
+			),
+			new Asset<Texture2D>("booksprite", "LooseSprites/Book_Animation", false),
+			new Asset<Dictionary<string, string>>("furniture", "Data/Furniture", true, edit: BindInclude<Dictionary<string, string>>("assets/furniture.json")),
+			new Asset<Dictionary<string, PowersData>>("powers", "Data/Powers", true, edit: BindInclude<Dictionary<string, PowersData>>("assets/powers.json")),
+			new Asset<Dictionary<string, ObjectData>>("items", "Data/Objects", true, edit: BindInclude<Dictionary<string, ObjectData>>("assets/objects.json")),
+			new Asset<Dictionary<string, string>>("mail", "Data/Mail", true, edit: AddMail),
+			new Asset<Dictionary<string, string>>("tools", "Data/Tools", true, edit: BindInclude<Dictionary<string, ToolData>>("assets/tools.json")),
+			new Asset<Dictionary<string, ShopData>>("shops", "Data/Shops", false, edit: TagShops)
+		];
+
+		private static IEnumerable<KeyValuePair<string, string>> TranslationKeys;
+		private static IModContentHelper ModContent;
+
+		private static IAssetName FurnitureName;
 
 		public static void Init(IModHelper helper, Config config)
 		{
-			gameContent = helper.GameContent;
-			ReadLocalData(helper);
-			i18n = helper.Translation;
+			ModContent = helper.ModContent;
 			IsClientMode = ModEntry.config.ClientMode;
-			helper.Events.Content.AssetRequested += ProvideData;
-			helper.Events.Content.AssetsInvalidated += ReloadCached;
+			TranslationKeys = helper.Translation.GetTranslations().Select(static t => new KeyValuePair<string, string>(t.Key, t));
 
+			foreach (var raw in rawAssets)
+				raw.Initialize(helper, assets, caches);
+			ConnectProperties();
+
+			FurnitureName = helper.GameContent.ParseAssetName("Data/Furniture");
+
+			helper.Events.Content.AssetRequested += AssetRequested;
+			helper.Events.Content.AssetsInvalidated += AssetInvalidated;
+			helper.Events.Multiplayer.PeerConnected += OnConnect;
+			helper.Events.GameLoop.ReturnedToTitle += ResetClientMode;
 			config.Changed += ReloadIfNecessary;
 		}
 
-		private static void ReloadCached(object sender, AssetsInvalidatedEventArgs e)
+		private static void ResetClientMode(object sender, ReturnedToTitleEventArgs e)
+		{
+			IsClientMode = false;
+		}
+
+		private static void OnConnect(object sender, PeerConnectedEventArgs e)
+		{
+			if (!e.Peer.IsHost)
+				return;
+
+			IsClientMode = !e.Peer.HasSmapi || e.Peer.GetMod(MOD_ID) is null;
+		}
+
+		private static void ReloadIfNecessary(Config cfg)
+		{
+			caches["ui"].Invalidate(true);
+		}
+
+		private static void ConnectProperties()
+		{
+			collections = (Asset<Dictionary<string, StyleCollection>>)caches["collections"];
+			bookSprite = (Asset<Texture2D>)caches["booksprite"];
+			menuTexture = (Asset<Texture2D>)caches["ui"];
+			overlayTexture = (Asset<Texture2D>)caches["overlay"];
+		}
+
+		private static void AssetInvalidated(object sender, AssetsInvalidatedEventArgs e)
 		{
 			foreach (var name in e.NamesWithoutLocale)
 			{
-				if (name.IsEquivalentTo("LooseSprites/Book_Animation"))
-					bookSprite = null;
-				else if (name.IsEquivalentTo("Data/Furniture"))
+				if (assets.TryGetValue(name, out var asset))
+					asset.Invalidate();
+				else if (name.Equals(FurnitureName))
 					Catalog.EmptyMenuCache(true);
-				else if (name.IsEquivalentTo(UI_PATH) && Catalog.HasAnyActive())
-					Catalog.MenuTexture = ModEntry.helper.GameContent.Load<Texture2D>(UI_PATH);
 			}
 		}
 
-		private static void ReadLocalData(IModHelper helper)
+		private static void AssetRequested(object sender, AssetRequestedEventArgs e)
 		{
-			localFurniture = helper.ModContent.Load<Dictionary<string, string>>("assets/furniture.json");
-			localItems = helper.ModContent.Load<Dictionary<string, JToken>>("assets/items.json");
+			if (assets.TryGetValue(e.NameWithoutLocale, out var asset))
+				asset.HandleRequest(e);
 		}
 
-		public static void ReloadIfNecessary(Config cfg)
+		private static Action<IAssetData> BindInclude<T>(string local)
+			=> ModUtilities.BindWith<Action<IAssetData>>(IncludeAsset<T>, local);
+
+		private static void IncludeAsset<T>(string local, IAssetData raw)
 		{
-			if (IsClientMode == cfg.ClientMode)
-				return; // no change
+			var dict = raw.AsDictionary<string, T>().Data;
+			var entries = ModContent.Load<JObject>(local);
 
-			IsClientMode = cfg.ClientMode;
-
-			foreach (var item in ServerRequired)
-				ModEntry.helper.GameContent.InvalidateCache(item);
-		}
-
-		public static void ProvideData(object sender, AssetRequestedEventArgs e)
-		{
-			var name = e.NameWithoutLocale;
-
-			if (name.IsEquivalentTo(UI_PATH))
-				e.LoadFromModFile<Texture2D>($"assets/{ModEntry.config.UiName}.png", AssetLoadPriority.Exclusive);
-
-			else if (name.IsEquivalentTo(TEXTURE_PATH))
-				e.LoadFromModFile<Texture2D>("assets/catalog.png", AssetLoadPriority.Exclusive);
-
-			else if (name.IsEquivalentTo(OVERLAY_TEXTURE))
-				e.LoadFromModFile<Texture2D>("assets/season_overlay.png", AssetLoadPriority.Exclusive);
-
-			else if (name.IsEquivalentTo(MAIL_BG))
-				e.LoadFromModFile<Texture2D>("assets/mail.png", AssetLoadPriority.Low);
-
-			else if (name.IsEquivalentTo("Data/Shops"))
-				e.Edit(TagShops, AssetEditPriority.Default);
-
-			else if (name.IsEquivalentTo(TEXT_PATH))
-				e.LoadFrom(GetLangText, AssetLoadPriority.Medium);
-
-			else if (name.IsEquivalentTo(COLLECTIONS))
-				e.LoadFrom(() => new Dictionary<string, StyleCollection>(), AssetLoadPriority.Medium);
-
-			else if (!ModEntry.config.ClientMode)
+			foreach (var entry in entries)
 			{
-				if (name.IsEquivalentTo("Data/Furniture"))
-					e.Edit(AddCatalogues, AssetEditPriority.Early);
-
-				else if (name.IsEquivalentTo("Data/Powers"))
-					e.Edit(AddCardPower, AssetEditPriority.Early);
-
-				else if (name.IsEquivalentTo("Data/Mail"))
-					e.Edit(AddMail, AssetEditPriority.Early);
-
-				else if (name.IsEquivalentTo("Data/Objects"))
-					e.Edit(AddCardItem, AssetEditPriority.Early);
-
-				else if (name.IsEquivalentTo("Data/Tools"))
-					e.Edit(AddHandCatalogue, AssetEditPriority.Early);
+				var key = entry.Key is ['/', ..] ? $"{MOD_ID}_{entry.Key[1..]}" : entry.Key;
+				JToken value = entry.Value;
+				if (entry.Value is JObject child)
+				{
+					value = new JObject();
+					foreach (var field in child)
+					{
+						var k = field.Key is ['/', ..] ? $"{MOD_ID}_{field.Key[1..]}" : field.Key;
+						var v = field.Value.Type is JTokenType.String ? field.Value.Value<string>().Replace("@", MOD_ID) : field.Value;
+						value[k] = v;
+					}
+				}
+				else if (entry.Value.Type is JTokenType.String)
+				{
+					value = new JValue(entry.Value.ToString().Replace("@", MOD_ID));
+				}
+				dict[key] = value.ToObject<T>();
 			}
 		}
 
-		private static Dictionary<string, string> GetLangText()
-		{
-			return new(i18n.GetTranslations().Select(static t => new KeyValuePair<string, string>(t.Key, t)));
-		}
-
-		private static void AddHandCatalogue(IAssetData asset)
-		{
-			if (asset.Data is Dictionary<string, ToolData> data)
-			{
-				var entry = localItems["handheld"].ToObject<ToolData>();
-				entry.DisplayName = $"[LocalizedText {TEXT_PATH}:item.portable.name]";
-				entry.Description = $"[LocalizedText {TEXT_PATH}:item.portable.desc]";
-				entry.Texture = TEXTURE_PATH;
-				data.TryAdd(PORTABLE_ID, entry);
-
-				entry = localItems["blueprint"].ToObject<ToolData>();
-				entry.DisplayName = $"[LocalizedText {TEXT_PATH}:item.blueprint.name]";
-				entry.Description = $"[LocalizedText {TEXT_PATH}:item.blueprint.desc]";
-				entry.Texture = TEXTURE_PATH;
-				data.TryAdd(BLUEPRINT_ID, entry);
-			}
-		}
-
-		private static void AddCardItem(IAssetData asset)
-		{
-			if (asset.Data is Dictionary<string, ObjectData> data)
-			{
-				var entry = localItems["card"].ToObject<ObjectData>();
-				entry.DisplayName = $"[LocalizedText {TEXT_PATH}:item.card.name]";
-				entry.Description = $"[LocalizedText {TEXT_PATH}:item.card.desc]";
-				entry.Texture = TEXTURE_PATH;
-				data.TryAdd(CARD_ID, entry);
-
-				entry = localItems["handheld_dummy"].ToObject<ObjectData>();
-				entry.DisplayName = $"[LocalizedText {TEXT_PATH}:item.portable.name]";
-				entry.Description = $"[LocalizedText {TEXT_PATH}:item.portable.desc]";
-				entry.Texture = TEXTURE_PATH;
-				data.TryAdd(PORTABLE_ID, entry);
-			}
-		}
+		private static Texture2D LoadUI()
+			=> ModContent.Load<Texture2D>($"assets/{ModEntry.config.UiName}.png");
 
 		private static void AddMail(IAssetData asset)
 		{
 			if (asset.Data is Dictionary<string, string> data)
 			{
 				data.TryAdd(CARD_MAIL,
-					$"[letterbg {MAIL_BG} 0]^{i18n.Get("mail.collectorAcceptance.text")}" + 
-					$" ^ ^\t\t-Esme Blackbriar%item id (O){CARD_ID} 1 %%[#]{i18n.Get("mail.collectorAcceptance.name")}"
+					$"[letterbg Mods/{MOD_ID}/Mail 0]^{Game1.content.LoadString($"{TEXT_PATH}:mail.collectorAcceptance.text")}" +
+					$" ^ ^\t\t-Esme Blackbriar%item id (O){CARD_ID} 1 %%[#]{Game1.content.LoadString($"{TEXT_PATH}:mail.collectorAcceptance.name")}"
 				);
 
 				data.TryAdd(FAIRY_MAIL,
-					$"[letterbg 2]{i18n.Get("mail.fairyDust.text")}[#]{i18n.Get("mail.fairyDust.name")}"
-				);
-			}
-		}
-
-		private static void AddCardPower(IAssetData asset)
-		{
-			if (asset.Data is Dictionary<string, PowersData> data)
-			{
-				data.TryAdd(
-					CARD_ID, new()
-					{
-						DisplayName = $"[LocalizedText {TEXT_PATH}:item.card.name]",
-						Description = $"[LocalizedText {TEXT_PATH}:item.card.desc]",
-						TexturePath = TEXTURE_PATH,
-						TexturePosition = ItemRegistry.GetData(CARD_ID).GetSourceRect().Location,
-						UnlockedCondition = "PLAYER_HAS_MAIL Current " + CARD_FLAG
-					}
+					$"[letterbg 2]{Game1.content.LoadString("mail.fairyDust.text")}[#]{Game1.content.LoadString("mail.fairyDust.name")}"
 				);
 			}
 		}
@@ -224,69 +209,42 @@ namespace HappyHomeDesigner.Framework
 
 				if (!IsClientMode)
 				{
+					var local = ModContent.Load<Dictionary<string, ShopItemData>>("assets/shops.json");
+
 					if (data.TryGetValue("Carpenter", out var shop))
 					{
-						shop.Items.Add(new()
-						{
-							Id = COLLECTORS_ID,
-							ItemId = "(F)" + COLLECTORS_ID,
-							Condition = "PLAYER_HAS_MAIL Current " + CARD_FLAG
-						});
-						shop.Items.Add(new()
-						{
-							Id = BLUEPRINT_ID,
-							ItemId = "(T)" + BLUEPRINT_ID,
-							Price = 5000
-						});
+						AddShopEntry(local, shop.Items, "CollectorsCatalogue");
+						AddShopEntry(local, shop.Items, "BlueprintBook");
 					}
 
 					if (ModEntry.config.EasierTrashCatalogue && data.TryGetValue("ShadowShop", out shop))
-						shop.Items.Add(new() {
-							Id = MOD_ID + "_TrashCatalogue",
-							ItemId = "(F)TrashCatalogue",
-							Condition = "PLAYER_HEARTS Current Krobus 6",
-							Price = 1000
-						});
+						AddShopEntry(local, shop.Items, "TrashCatalogue");
 				}
 
 				#if DEBUG
-
 				if (data.TryGetValue("Catalogue", out var catalogue))
 				{
-					catalogue.Items.Add(new() {
-						Id = "DEBUG_HAPPYHOME_HOUSEPLANT",
-						ItemId = "(BC)7",
-						Price = 0
-					});
-
-					catalogue.Items.Add(new() {
-						Id = "DEBUG_HAPPYHOME_STONE",
-						ItemId = "(O)390",
-						Price = 0
-					});
+					AddShopEntry(local, shop.Items, "DEBUG_HOUSEPLANT");
+					AddShopEntry(local, shop.Items, "DEBUG_STONE");
 				}
-
 				#endif
 			}
 		}
 
-		private static void AddCatalogues(IAssetData asset)
+		private static void AddShopEntry(Dictionary<string, ShopItemData> from, List<ShopItemData> to, string which)
 		{
-			if (asset.Data is Dictionary<string, string> data)
+			if (!from.TryGetValue(which, out var entry))
 			{
-				data.TryAdd(CATALOGUE_ID, GetEntry(localFurniture, "furniture", "Catalogue"));
-				data.TryAdd(COLLECTORS_ID, GetEntry(localFurniture, "furniture", "CollectorsCatalogue"));
-				data.TryAdd(DELUXE_ID, GetEntry(localFurniture, "furniture", "DeluxeCatalogue"));
+				LogError($"Required shop data '{which}' missing from mod assets. Some files may be corrupted, please reinstall this mod.");
+				return;
 			}
-		}
 
-		private static string GetEntry(IDictionary<string, string> data, string prefix, string name)
-		{
-			return string.Format(
-				data[name],
-				$"[LocalizedText {TEXT_PATH.Replace('/', '\\')}:{prefix}.{name}.name]",
-				"Mods\\" + MOD_ID + "\\Catalogue"
-			);
+			entry.Condition = from[which].Condition?.Replace("@", MOD_ID);
+			entry.ItemId = from[which].ItemId.Replace("@", MOD_ID);
+			entry.PerItemCondition = from[which].PerItemCondition?.Replace("@", MOD_ID);
+			entry.Id = $"{MOD_ID}_{which}";
+
+			to.Add(entry);
 		}
 	}
 }

@@ -18,8 +18,7 @@ namespace HappyHomeDesigner.Menus
 	public class Catalog : IClickableMenu
 	{
 		public static readonly PerScreen<Catalog> ActiveMenu = new();
-		internal static Texture2D MenuTexture;
-		internal static Texture2D OverlayTexture;
+		private static Texture2D MenuTexture => AssetManager.MenuTexture;
 		private static bool WasJustHovered = false;
 		private static readonly PerScreen<Catalog> LastMenu = new();
 
@@ -35,9 +34,6 @@ namespace HappyHomeDesigner.Menus
 		/// <summary>Open the catalogue with a list of shop ids</summary>
 		public static void ShowCatalog(params IEnumerable<string> shops)
 		{
-			MenuTexture = ModEntry.helper.GameContent.Load<Texture2D>(AssetManager.UI_PATH);
-			OverlayTexture = ModEntry.helper.GameContent.Load<Texture2D>(AssetManager.OVERLAY_TEXTURE);
-
 			if (ActiveMenu.Value is Catalog catalog && Game1.onScreenMenus.Contains(catalog)) 
 			{
 				if (catalog.Type.ContainsAll(shops))

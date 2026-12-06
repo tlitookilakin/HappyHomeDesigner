@@ -4,6 +4,7 @@ using StardewValley.Menus;
 using System;
 using Microsoft.Xna.Framework;
 using HappyHomeDesigner.Widgets;
+using HappyHomeDesigner.Framework;
 
 namespace HappyHomeDesigner.Menus
 {
@@ -68,11 +69,11 @@ namespace HappyHomeDesigner.Menus
 				return;
 
 			int yOffset = Game1.currentLocation.GetSeasonIndex() * 64;
-			b.Draw(Catalog.OverlayTexture,
+			b.Draw(AssetManager.OverlayTexture,
 				new Rectangle(xPositionOnScreen - 28, yPositionOnScreen - 32, 256, 256),
 				new Rectangle(0, yOffset, 64, 64), Color.White
 			);
-			b.Draw(Catalog.OverlayTexture,
+			b.Draw(AssetManager.OverlayTexture,
 				new Rectangle(xPositionOnScreen + width - 256 + 28, yPositionOnScreen + height - 256 + 28, 256, 256),
 				new Rectangle(64, yOffset, 64, 64), Color.White
 			);

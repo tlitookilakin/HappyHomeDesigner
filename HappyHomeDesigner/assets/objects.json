@@ -1,0 +1,24 @@
+{
+	"/MembershipCard": {
+		"DisplayName": "[LocalizedText Mods/@/Strings:item.card.name]",
+		"Description": "[LocalizedText Mods/@/Strings:item.card.desc]",
+		"Texture": "Mods/@/Catalogue",
+		"Name": "Collector's Card",
+		"SpriteIndex": 8,
+		"Category": -29,
+		"ExcludeFromFishingCollection": true,
+		"ExcludeFromRandomSale": true,
+		"ExcludeFromShippingCollection": true
+	},
+	"/HandCatalogue": {
+		"DisplayName": "[LocalizedText Mods/@/Strings:item.portable.name]",
+		"Description": "[LocalizedText Mods/@/Strings:item.portable.desc]",
+		"Texture": "Mods/@/Catalogue",
+		"Name": "Architect's Catalogue",
+		"SpriteIndex": 11,
+		"Category": -29,
+		"ExcludeFromFishingCollection": true,
+		"ExcludeFromRandomSale": true,
+		"ExcludeFromShippingCollection": true
+	}
+}

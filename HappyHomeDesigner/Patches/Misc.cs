@@ -81,9 +81,9 @@ namespace HappyHomeDesigner.Patches
 
 			return __instance.ItemId switch
 			{
-				AssetManager.CATALOGUE_ID => ModEntry.i18n.Get("furniture.Catalogue.desc"),
-				AssetManager.COLLECTORS_ID => ModEntry.i18n.Get("furniture.CollectorsCatalogue.desc"),
-				AssetManager.DELUXE_ID => ModEntry.i18n.Get("furniture.DeluxeCatalogue.desc"),
+				CATALOGUE_ID => ModEntry.i18n.Get("furniture.Catalogue.desc"),
+				COLLECTORS_ID => ModEntry.i18n.Get("furniture.CollectorsCatalogue.desc"),
+				DELUXE_ID => ModEntry.i18n.Get("furniture.DeluxeCatalogue.desc"),
 				_ => original
 			};
 		}

@@ -17,25 +17,25 @@ namespace HappyHomeDesigner.Patches
 		{
 			switch(item.QualifiedItemId)
 			{
-				case "(O)" + AssetManager.CARD_ID:
-					if (__instance.hasOrWillReceiveMail(AssetManager.CARD_FLAG))
+				case "(O)" + CARD_ID:
+					if (__instance.hasOrWillReceiveMail(CARD_FLAG))
 						return;
 
-					__instance.mailReceived.Add(AssetManager.CARD_FLAG);
+					__instance.mailReceived.Add(CARD_FLAG);
 					Game1.PerformActionWhenPlayerFree(
 						() => __instance.holdUpItemThenMessage(item, true)
 					);
 					break;
-				case "(O)" + AssetManager.PORTABLE_ID:
+				case "(O)" + PORTABLE_ID:
 					__instance.removeItemFromInventory(item);
-					__instance.addItemToInventory(ItemRegistry.Create("(T)" + AssetManager.PORTABLE_ID));
+					__instance.addItemToInventory(ItemRegistry.Create("(T)" + PORTABLE_ID));
 					break;
 			}
 		}
 
 		private static string AddHoldUpMessage(string original, Item __instance)
 		{
-			if (__instance.QualifiedItemId is "(O)" + AssetManager.CARD_ID)
+			if (__instance.QualifiedItemId is "(O)" + CARD_ID)
 				return ModEntry.i18n.Get("item.card.receive");
 			return original;
 		}
@@ -44,12 +44,12 @@ namespace HappyHomeDesigner.Patches
 		{
 			switch (item.QualifiedItemId)
 			{
-				case "(O)" + AssetManager.CARD_ID:
+				case "(O)" + CARD_ID:
 					needsInventorySpace = false;
 					showNotification = false;
 					break;
 
-				case "(O)" + AssetManager.PORTABLE_ID:
+				case "(O)" + PORTABLE_ID:
 					needsInventorySpace = true;
 					showNotification = false;
 					break;

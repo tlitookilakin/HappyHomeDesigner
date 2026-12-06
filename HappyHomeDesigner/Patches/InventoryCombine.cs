@@ -11,8 +11,8 @@ namespace HappyHomeDesigner.Patches
 	internal class InventoryCombine
 	{
 		private static readonly (string slot, string held, string result)[] Fusions = [ 
-			("(F)1226", "(F)1308", "(F)" + AssetManager.CATALOGUE_ID),
-			("(F)" + AssetManager.CATALOGUE_ID, "(F)" + AssetManager.COLLECTORS_ID, "(F)" + AssetManager.DELUXE_ID)
+			("(F)1226", "(F)1308", "(F)" + CATALOGUE_ID),
+			("(F)" + CATALOGUE_ID, "(F)" + COLLECTORS_ID, "(F)" + DELUXE_ID)
 		];
 
 		public static void Apply(HarmonyHelper helper)

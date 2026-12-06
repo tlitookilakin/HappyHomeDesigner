@@ -36,17 +36,17 @@ namespace HappyHomeDesigner.Patches
 		{
 			switch(__instance.QualifiedItemId)
 			{
-				case "(F)" + AssetManager.COLLECTORS_ID:
+				case "(F)" + COLLECTORS_ID:
 					GetVars(__instance, x, y, out var pos, out var effect, out var depth);
 					DrawCollectorFX(__instance, spriteBatch, pos, Color.White * alpha, depth, 4f, effect, Vector2.Zero);
 					break;
-				case "(F)" + AssetManager.DELUXE_ID:
+				case "(F)" + DELUXE_ID:
 					GetVars(__instance, x, y, out pos, out effect, out depth);
 					DrawDeluxeFX(__instance, spriteBatch, pos, Color.White * alpha, depth, 4f, effect, Vector2.Zero);
 					break;
 			}
 
-			if (__instance.heldObject.Value is Item item && item.QualifiedItemId is "(O)" + AssetManager.PORTABLE_ID)
+			if (__instance.heldObject.Value is Item item && item.QualifiedItemId is "(O)" + PORTABLE_ID)
 			{
 				HandCatalogue.DrawInWorld(
 					item, spriteBatch,
@@ -61,13 +61,13 @@ namespace HappyHomeDesigner.Patches
 		{
 			switch(__instance.QualifiedItemId)
 			{
-				case "(F)" + AssetManager.COLLECTORS_ID:
+				case "(F)" + COLLECTORS_ID:
 					DrawCollectorFX(
 						__instance, spriteBatch, location + menuOffset, color * transparency, 
 						layerDepth, scaleSize * getScaleSize(__instance), SpriteEffects.None, 
 						new(__instance.sourceRect.Width / 2, __instance.sourceRect.Height / 2)
 					); break;
-				case "(F)" + AssetManager.DELUXE_ID:
+				case "(F)" + DELUXE_ID:
 					DrawDeluxeFX(
 						__instance, spriteBatch, location + menuOffset, color * transparency, 
 						layerDepth, scaleSize * getScaleSize(__instance), SpriteEffects.None, 
@@ -80,11 +80,11 @@ namespace HappyHomeDesigner.Patches
 		{
 			switch(__instance.QualifiedItemId)
 			{
-				case "(F)" + AssetManager.COLLECTORS_ID:
+				case "(F)" + COLLECTORS_ID:
 					var flipped = __instance.Flipped ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
 					DrawCollectorFX(__instance, spriteBatch, location, Color.White * alpha, layerDepth, 4f, flipped, Vector2.Zero);
 					break;
-				case "(F)" + AssetManager.DELUXE_ID:
+				case "(F)" + DELUXE_ID:
 					flipped = __instance.Flipped ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
 					DrawDeluxeFX(__instance, spriteBatch, location, Color.White * alpha, layerDepth, 4f, flipped, Vector2.Zero);
 					break;

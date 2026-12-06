@@ -34,7 +34,7 @@ namespace HappyHomeDesigner.Patches
 			if (!who.IsLocalPlayer)
 				return;
 
-			if (__instance.QualifiedItemId == "(T)" + AssetManager.PORTABLE_ID)
+			if (__instance.QualifiedItemId == "(T)" + PORTABLE_ID)
 			{
 				var combined = ModUtilities.GetCollectorShops("Furniture Catalogue", "Catalogue");
 
@@ -42,7 +42,7 @@ namespace HappyHomeDesigner.Patches
 				return;
 			}
 
-			if (__instance.QualifiedItemId == "(T)" + AssetManager.BLUEPRINT_ID)
+			if (__instance.QualifiedItemId == "(T)" + BLUEPRINT_ID)
 			{
 				Game1.activeClickableMenu = new BlueprintMenu(Game1.currentLocation);
 				return;
@@ -53,8 +53,8 @@ namespace HappyHomeDesigner.Patches
 			float scaleSize, float transparency, float layerDepth, Color color)
 		{
 			if (
-				__instance.QualifiedItemId != "(T)" + AssetManager.PORTABLE_ID &&
-				__instance.QualifiedItemId != "(T)" + AssetManager.BLUEPRINT_ID)
+				__instance.QualifiedItemId != "(T)" + PORTABLE_ID &&
+				__instance.QualifiedItemId != "(T)" + BLUEPRINT_ID)
 				return;
 
 			var data = ItemRegistry.GetDataOrErrorItem(__instance.QualifiedItemId);
@@ -63,8 +63,8 @@ namespace HappyHomeDesigner.Patches
 
 			Color tint = __instance.QualifiedItemId switch
 			{
-				"(T)" + AssetManager.PORTABLE_ID => Utility.GetPrismaticColor(5),
-				"(T)" + AssetManager.BLUEPRINT_ID => Utility.Get2PhaseColor(Color.Turquoise, Color.RoyalBlue),
+				"(T)" + PORTABLE_ID => Utility.GetPrismaticColor(5),
+				"(T)" + BLUEPRINT_ID => Utility.Get2PhaseColor(Color.Turquoise, Color.RoyalBlue),
 				_ => Color.White
 			};
 
@@ -156,8 +156,8 @@ namespace HappyHomeDesigner.Patches
 		{
 			return
 				who.ActiveItem is not null && 
-				who.ActiveItem.QualifiedItemId is "(T)" + AssetManager.PORTABLE_ID &&
-				what.performObjectDropInAction(ItemRegistry.Create("(O)" + AssetManager.PORTABLE_ID), false, who);
+				who.ActiveItem.QualifiedItemId is "(T)" + PORTABLE_ID &&
+				what.performObjectDropInAction(ItemRegistry.Create("(O)" + PORTABLE_ID), false, who);
 		}
 
 		internal static void DrawInWorld(Item held, SpriteBatch batch, Vector2 position, float depth)

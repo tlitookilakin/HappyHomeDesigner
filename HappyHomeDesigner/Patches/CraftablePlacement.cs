@@ -14,7 +14,7 @@ namespace HappyHomeDesigner.Patches
 {
 	internal static class CraftablePlacement
 	{
-		public const string UNIQUE_ITEM_FLAG = ModEntry.MOD_ID + "_UNIQUE_ITEM";
+		public const string UNIQUE_ITEM_FLAG = MOD_ID + "_UNIQUE_ITEM";
 		private static readonly AccessTools.FieldRef<Chest, int> currentFrame 
 			= AccessTools.FieldRefAccess<Chest, int>("currentLidFrame");
 		private static readonly string[] IdBlacklist = ["(O)590"];

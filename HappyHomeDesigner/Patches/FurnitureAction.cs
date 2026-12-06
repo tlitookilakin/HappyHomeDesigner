@@ -20,7 +20,7 @@ namespace HappyHomeDesigner.Patches
 		private static bool ApplyFairyDust(Furniture __instance, Item dropInItem, bool probe, 
 			bool returnFalseIfItemConsumed, Farmer who, ref bool __result)
 		{
-			if (__instance.QualifiedItemId != "(F)" + AssetManager.DELUXE_ID || 
+			if (__instance.QualifiedItemId != "(F)" + DELUXE_ID || 
 				dropInItem.QualifiedItemId != "(O)872")
 				return true;
 
@@ -54,7 +54,7 @@ namespace HappyHomeDesigner.Patches
 				Utility.addSprinklesToLocation(location, Region.X, Region.Y, Region.Width, Region.Height, 400, 40, Color.White);
 				location.furniture.Remove(__instance);
 				Game1.createItemDebris(
-					ItemRegistry.Create("(T)" + AssetManager.PORTABLE_ID),
+					ItemRegistry.Create("(T)" + PORTABLE_ID),
 					(tile + new Vector2(.5f)) * Game1.tileSize,
 					-1,
 					location
@@ -71,11 +71,11 @@ namespace HappyHomeDesigner.Patches
 
 			return i.QualifiedItemId switch
 			{
-				"(F)" + AssetManager.CATALOGUE_ID => ["Furniture Catalogue", "Catalogue"],
-				"(F)" + AssetManager.COLLECTORS_ID => GetCollectorShops(),
-				"(F)" + AssetManager.DELUXE_ID or
-				"(O)" + AssetManager.PORTABLE_ID or
-				"(T)" + AssetManager.PORTABLE_ID
+				"(F)" + CATALOGUE_ID => ["Furniture Catalogue", "Catalogue"],
+				"(F)" + COLLECTORS_ID => GetCollectorShops(),
+				"(F)" + DELUXE_ID or
+				"(O)" + PORTABLE_ID or
+				"(T)" + PORTABLE_ID
 					=> GetCollectorShops("Furniture Catalogue", "Catalogue"),
 				_ => i.GetShop(held) is string s ? [s] : []
 			};
@@ -108,7 +108,7 @@ namespace HappyHomeDesigner.Patches
 				default:
 
 					// portable catalogue
-					if (__instance.heldObject.Value?.ItemId == AssetManager.PORTABLE_ID)
+					if (__instance.heldObject.Value?.ItemId == PORTABLE_ID)
 					{
 						targetShops = heldShop;
 					}

@@ -212,7 +212,6 @@ namespace HappyHomeDesigner.Data
 		private void Save()
 		{
 			ModEntry.helper.WriteConfig(this);
-			ModEntry.helper.GameContent.InvalidateCache(AssetManager.UI_PATH);
 
 			InvokeChanged();
 		}

@@ -1,0 +1,23 @@
+{
+	"CollectorsCatalogue": {
+		"ItemId": "(F)@_CollectorsCatalogue",
+		"Condition": "PLAYER_HAS_MAIL Current @_IsCollectorMember"
+	},
+	"BlueprintBook": {
+		"ItemId": "(T)@_BlueprintBook",
+		"Price": 5000
+	},
+	"TrashCatalogue": {
+		"ItemId": "(F)TrashCatalogue",
+		"Condition": "PLAYER_HEARTS Current Krobus 6",
+		"Price": 1000
+	},
+	"DEBUG_HOUSEPLANT": {
+		"ItemId": "(BC)7",
+		"Price": 0
+	},
+	"DEBUG_STONE": {
+		"ItemId": "(O)390",
+		"Price": 0
+	}
+}

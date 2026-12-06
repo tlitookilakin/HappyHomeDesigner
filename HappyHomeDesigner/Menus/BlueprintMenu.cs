@@ -15,7 +15,6 @@ namespace HappyHomeDesigner.Menus
 	{
 		private readonly GameLocation location;
 		private readonly IList<RoomLayoutData> layouts;
-		private readonly Texture2D uiTexture = Game1.content.Load<Texture2D>(AssetManager.UI_PATH);
 
 		private readonly ClickableTextureComponent AddButton;
 		private readonly List<ClickableTextureComponent> BottomButtons;
@@ -26,8 +25,9 @@ namespace HappyHomeDesigner.Menus
 		private readonly ScrollBar Scroll = new();
 		private readonly TextBox NameBox;
 		private readonly IHomeDesignerAPI.IShareService share;
+		private static Texture2D uiTexture => AssetManager.MenuTexture;
 
-		public const string DROPBOX_ID = ModEntry.MOD_ID + "_BPDropbox";
+		public const string DROPBOX_ID = MOD_ID + "_BPDropbox";
 
 		public int Selected
 		{
