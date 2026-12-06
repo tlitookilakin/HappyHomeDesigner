@@ -31,7 +31,7 @@ namespace HappyHomeDesigner.Framework
 					if (asset.IsServer)
 						asset.Invalidate(true);
 			}
-		}
+		} = false;
 
 		private static readonly string[] RareCatalogueShops = 
 			["JunimoFurnitureCatalogue", "TrashFurnitureCatalogue", "RetroFurnitureCatalogue", "WizardFurnitureCatalogue", "JojaFurnitureCatalogue"];
@@ -60,12 +60,18 @@ namespace HappyHomeDesigner.Framework
 			=> overlayTexture.Value;
 		private static Asset<Texture2D> overlayTexture;
 
+		/// <summary>Regular item textures</summary>
+		public static Texture2D ItemTexture
+			=> itemTexture.Value;
+		private static Asset<Texture2D> itemTexture;
+
 		#endregion
 
 		// asset handling
 		private static readonly Dictionary<IAssetName, IAsset> assets = [];
 		private static readonly Dictionary<string, IAsset> caches = [];
-		private static readonly IAsset[] rawAssets = [
+		private static readonly IAsset[] rawAssets = 
+		[
 			new Asset<Texture2D>("ui", $"Mods/{MOD_ID}/UI", false, load: LoadUI, priority: AssetLoadPriority.Exclusive),
 			new Asset<Texture2D>("items", $"Mods/{MOD_ID}/Catalogue", false, "assets/catalog.png"),
 			new Asset<Texture2D>("mailbg", $"Mods/{MOD_ID}/Mail", false, "assets/mail.png"),
@@ -81,7 +87,8 @@ namespace HappyHomeDesigner.Framework
 			new Asset<Dictionary<string, ObjectData>>("items", "Data/Objects", true, edit: BindInclude<Dictionary<string, ObjectData>>("assets/objects.json")),
 			new Asset<Dictionary<string, string>>("mail", "Data/Mail", true, edit: AddMail),
 			new Asset<Dictionary<string, string>>("tools", "Data/Tools", true, edit: BindInclude<Dictionary<string, ToolData>>("assets/tools.json")),
-			new Asset<Dictionary<string, ShopData>>("shops", "Data/Shops", false, edit: TagShops)
+			new Asset<Dictionary<string, ShopData>>("shops", "Data/Shops", false, edit: TagShops),
+			new Asset<Texture2D>("dynamic", $"Mods/{MOD_ID}/Dynamic", false, load: DynamicSprites.LoadBuffer, priority: AssetLoadPriority.Exclusive)
 		];
 
 		private static IEnumerable<KeyValuePair<string, string>> TranslationKeys;
@@ -92,8 +99,8 @@ namespace HappyHomeDesigner.Framework
 		public static void Init(IModHelper helper, Config config)
 		{
 			ModContent = helper.ModContent;
-			IsClientMode = ModEntry.config.ClientMode;
 			TranslationKeys = helper.Translation.GetTranslations().Select(static t => new KeyValuePair<string, string>(t.Key, t));
+			DynamicSprites.Initialize(helper);
 
 			foreach (var raw in rawAssets)
 				raw.Initialize(helper, assets, caches);
@@ -132,6 +139,7 @@ namespace HappyHomeDesigner.Framework
 			bookSprite = (Asset<Texture2D>)caches["booksprite"];
 			menuTexture = (Asset<Texture2D>)caches["ui"];
 			overlayTexture = (Asset<Texture2D>)caches["overlay"];
+			itemTexture = (Asset<Texture2D>)caches["items"];
 		}
 
 		private static void AssetInvalidated(object sender, AssetsInvalidatedEventArgs e)
