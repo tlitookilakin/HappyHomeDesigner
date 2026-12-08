@@ -36,6 +36,13 @@
 		<AssemblyMetadata Include="ProjectPath" Value="$(ProjectDir)" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="assets\fx\" />
+	  <Folder Include="assets\data\" />
+	  <Folder Include="assets\skins\" />
+	  <Folder Include="assets\textures\" />
+	</ItemGroup>
+
 	<Target Name="CompileShaders" Inputs="@(Shaders)" BeforeTargets="Compile" Outputs="@(Shaders -> '%(RelativeDir)%(filename).mgfx')">
 		<Exec Command="mgfxc %(Shaders.FullPath) %(Shaders.RelativeDir)%(Shaders.filename).mgfx /Profile:OpenGL" ConsoleToMsBuild="true" />
 	</Target>

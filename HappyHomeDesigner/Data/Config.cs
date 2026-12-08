@@ -52,7 +52,6 @@ namespace HappyHomeDesigner.Data
 		private static string[] skins;
 		private static string[] skinFiles;
 		private int skindex;
-		private static Texture2D logo;
 
 		internal string UiName => skindex > 0 ? skinFiles[skindex - 1] : GetAutoSkin();
 
@@ -109,7 +108,6 @@ namespace HappyHomeDesigner.Data
 
 		public Config()
 		{
-			logo = ModEntry.helper.ModContent.Load<Texture2D>("assets/logo.png");
 			LoadSkins();
 			Reset();
 		}
@@ -118,7 +116,7 @@ namespace HappyHomeDesigner.Data
 		{
 			gmcm.Register(man, Reset, Save);
 
-			gmcm.AddImage(man, () => logo, logo.Bounds, 2);
+			gmcm.AddImage(man, () => AssetManager.LogoTexture, AssetManager.LogoTexture.Bounds, 2);
 
 			gmcm.QuickBind(man, this, nameof(ExtendedCategories));
 			gmcm.QuickBind(man, this, nameof(PauseTime));
@@ -218,7 +216,7 @@ namespace HappyHomeDesigner.Data
 
 		private static void LoadSkins()
 		{
-			var skinData = ModEntry.helper.ModContent.Load<Dictionary<string, string>>("assets/recolors.json");
+			var skinData = ModEntry.helper.ModContent.Load<Dictionary<string, string>>("assets/skins/recolors.json");
 			skinFiles = [.. skinData.Values];
 			skins = ["Auto", .. skinData.Keys];
 		}

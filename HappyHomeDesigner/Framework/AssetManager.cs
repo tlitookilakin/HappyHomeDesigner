@@ -68,6 +68,11 @@ namespace HappyHomeDesigner.Framework
 			=> itemTexture.Value;
 		private static Asset<Texture2D> itemTexture;
 
+		/// <summary>Mod logo</summary>
+		public static Texture2D LogoTexture
+			=> logoTexture.Value;
+		private static Asset<Texture2D> logoTexture;
+
 		#endregion
 
 		// asset handling
@@ -77,21 +82,22 @@ namespace HappyHomeDesigner.Framework
 		private static readonly IAsset[] rawAssets = 
 		[
 			new Asset<Texture2D>("ui", $"Mods/{MOD_ID}/UI", false, load: LoadUI, priority: AssetLoadPriority.Exclusive),
-			new Asset<Texture2D>("items", $"Mods/{MOD_ID}/Catalogue", false, "assets/catalog.png"),
-			new Asset<Texture2D>("mailbg", $"Mods/{MOD_ID}/Mail", false, "assets/mail.png"),
-			new Asset<Texture2D>("overlay", $"Mods/{MOD_ID}/Overlay", false, "assets/season_overlay.png"),
+			new Asset<Texture2D>("items", $"Mods/{MOD_ID}/Catalogue", false, "assets/textures/catalog.png"),
+			new Asset<Texture2D>("mailbg", $"Mods/{MOD_ID}/Mail", false, "assets/textures.mail.png"),
+			new Asset<Texture2D>("overlay", $"Mods/{MOD_ID}/Overlay", false, "assets/textures/season_overlay.png"),
 			new Asset<Dictionary<string, string>>("strings", $"Mods/{MOD_ID}/Strings", false, load: () => new Dictionary<string, string>(TranslationKeys)),
 			new Asset<Dictionary<string, StyleCollection>>(
 				"collections", $"Mods/{MOD_ID}/Collections", false,
 				load: () => new Dictionary<string, StyleCollection>(StringComparer.OrdinalIgnoreCase)
 			),
 			new Asset<Texture2D>("booksprite", "LooseSprites/Book_Animation", false),
-			new Asset<Dictionary<string, string>>("furniture", "Data/Furniture", true, edit: BindInclude<Dictionary<string, string>>("assets/furniture.json")),
-			new Asset<Dictionary<string, PowersData>>("powers", "Data/Powers", true, edit: BindInclude<Dictionary<string, PowersData>>("assets/powers.json")),
-			new Asset<Dictionary<string, ObjectData>>("items", "Data/Objects", true, edit: BindInclude<Dictionary<string, ObjectData>>("assets/objects.json")),
+			new Asset<Dictionary<string, string>>("furniture", "Data/Furniture", true, edit: BindInclude<Dictionary<string, string>>("assets/data/furniture.json")),
+			new Asset<Dictionary<string, PowersData>>("powers", "Data/Powers", true, edit: BindInclude<Dictionary<string, PowersData>>("assets/data/powers.json")),
+			new Asset<Dictionary<string, ObjectData>>("items", "Data/Objects", true, edit: BindInclude<Dictionary<string, ObjectData>>("assets/data/objects.json")),
 			new Asset<Dictionary<string, string>>("mail", "Data/Mail", true, edit: AddMail),
-			new Asset<Dictionary<string, string>>("tools", "Data/Tools", true, edit: BindInclude<Dictionary<string, ToolData>>("assets/tools.json")),
-			new Asset<Dictionary<string, ShopData>>("shops", "Data/Shops", false, edit: TagShops)
+			new Asset<Dictionary<string, string>>("tools", "Data/Tools", true, edit: BindInclude<Dictionary<string, ToolData>>("assets/data/tools.json")),
+			new Asset<Dictionary<string, ShopData>>("shops", "Data/Shops", false, edit: TagShops),
+			new Asset<Texture2D>("logo", $"Mods/{MOD_ID}/Logo", false, "assets/textures/logo.png"),
 		];
 
 		private static IEnumerable<KeyValuePair<string, string>> TranslationKeys;
@@ -143,6 +149,7 @@ namespace HappyHomeDesigner.Framework
 			menuTexture = (Asset<Texture2D>)caches["ui"];
 			overlayTexture = (Asset<Texture2D>)caches["overlay"];
 			itemTexture = (Asset<Texture2D>)caches["items"];
+			logoTexture = (Asset<Texture2D>)caches["logo"];
 
 			#if DEBUG
 			foreach (var asset in rawAssets)
@@ -209,7 +216,7 @@ namespace HappyHomeDesigner.Framework
 		}
 
 		private static Texture2D LoadUI()
-			=> ModContent.Load<Texture2D>($"assets/{ModEntry.config.UiName}.png");
+			=> ModContent.Load<Texture2D>($"assets/skins/{ModEntry.config.UiName}.png");
 
 		private static void AddMail(IAssetData asset)
 		{
@@ -236,7 +243,7 @@ namespace HappyHomeDesigner.Framework
 
 				if (!IsClientMode)
 				{
-					var local = ModContent.Load<Dictionary<string, ShopItemData>>("assets/shops.json");
+					var local = ModContent.Load<Dictionary<string, ShopItemData>>("assets/data/shops.json");
 
 					if (data.TryGetValue("Carpenter", out var shop))
 					{
