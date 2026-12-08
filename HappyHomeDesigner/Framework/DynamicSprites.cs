@@ -3,7 +3,11 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.Extensions;
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 
 namespace HappyHomeDesigner.Framework;
 
@@ -14,24 +18,35 @@ internal class DynamicSprites
 	private static SpriteBatch sb;
 	private static Effect architectFX;
 	private static Effect designerFX;
-	private static bool isLoaded = false;
+
+	private const string ARCHITECT_PATH = "assets/fx/architect.mgfx";
+	private const string DESIGNER_PATH = "assets/fx/designer.mgfx";
 
 	public static void Initialize(IModHelper helper)
 	{
+		var cache = helper.Reflection.GetProperty<Dictionary<string, object>>(Game1.content, "LoadedAssets");
+		buffer = new(Game1.graphics.GraphicsDevice, 64, 64);
 		helper.Events.Display.Rendering += Render;
-		Game1.graphics.DeviceDisposing += DestroyDevice;
+		helper.Events.Content.LocaleChanged += (s, e) => SetBuffer(cache);
+		SetBuffer(cache);
+
+		architectFX = AssetManager.LoadEffect(ARCHITECT_PATH);
+		designerFX = AssetManager.LoadEffect(DESIGNER_PATH);
+
+		#if DEBUG
+		HotReload.FileUpdated += ReloadShaders;
+		HotReload.SourceFileChanged += CompileShaders;
+		#endif
 	}
 
-	private static void DestroyDevice(object sender, System.EventArgs e)
+	private static void SetBuffer(IReflectedProperty<Dictionary<string, object>> field)
 	{
-		isLoaded = false;
-		sb = null;
-		buffer = null;
+		field.GetValue()[DYNAMIC_PATH] = buffer;
 	}
 
 	private static void Render(object sender, RenderingEventArgs e)
 	{
-		if (buffer == null || !Context.IsWorldReady || Game1.ticks == lastTick)
+		if (buffer == null || !Context.IsWorldReady || Game1.ticks == lastTick || Game1.game1.takingMapScreenshot)
 			return;
 
 		sb ??= new(Game1.graphics.GraphicsDevice);
@@ -57,21 +72,6 @@ internal class DynamicSprites
 		Game1.SetRenderTarget(oldtarg);
 	}
 
-	public static Texture2D LoadBuffer()
-	{
-		if (!isLoaded)
-			Load();
-
-		return buffer;
-	}
-
-	private static void Load()
-	{
-		buffer = new(Game1.graphics.GraphicsDevice, 64, 64);
-
-		isLoaded = true;
-	}
-
 	private static void DrawCollectors(Point position)
 	{
 		float offset = (float)Math.Sin(Game1.ticks * (Math.Tau / 100.0)) * 2f;
@@ -91,7 +91,7 @@ internal class DynamicSprites
 	private static void DrawDesigners(Point position)
 	{
 		var dest = new Rectangle(position, new(32, 32));
-		designerFX.Parameters["time"]?.SetValue(Game1.ticks);
+		designerFX?.Parameters["time"]?.SetValue(Game1.ticks);
 
 		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp);
 		sb.Draw(AssetManager.ItemTexture, dest, new(0, 48, 32, 32), Color.White);
@@ -105,7 +105,7 @@ internal class DynamicSprites
 	private static void DrawArchitects(Point position)
 	{
 		var dest = new Rectangle(position, new(16, 16));
-		architectFX.Parameters["time"]?.SetValue(Game1.ticks);
+		architectFX?.Parameters["time"]?.SetValue(Game1.ticks);
 
 		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp);
 		sb.Draw(AssetManager.ItemTexture, dest, new(0, 48, 16, 16), Color.White);
@@ -114,6 +114,33 @@ internal class DynamicSprites
 		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, effect: architectFX);
 		sb.Draw(AssetManager.ItemTexture, dest, new(32, 48, 16, 16), Color.White);
 		sb.End();
-
 	}
+
+	#if DEBUG
+	private static void CompileShaders(string path)
+	{
+		if (!Path.GetExtension(path).EqualsIgnoreCase(".fx"))
+			return;
+
+		var full = Path.Join(HotReload.SourceFolder, path);
+		Process.Start("mgfxc", $"{full} {Path.ChangeExtension(full, ".mgfx")} /Profile:OpenGL");
+	}
+
+	private static void ReloadShaders(string path)
+	{
+		if (!Path.GetExtension(path).EqualsIgnoreCase(".mgfx"))
+			return;
+
+		switch (path.Replace('\\', '/'))
+		{
+			case ARCHITECT_PATH:
+				architectFX = AssetManager.LoadEffect(ARCHITECT_PATH);
+				break;
+
+			case DESIGNER_PATH:
+				designerFX = AssetManager.LoadEffect(DESIGNER_PATH);
+				break;
+		}
+	}
+	#endif
 }

@@ -218,7 +218,7 @@ public class HarmonyHelper(Harmony Harmony)
 		while (missedPatchTargets.TryDequeue(out var missed))
 		{
 			var patches = Harmony.GetPatchInfo(missed).Transpilers
-				.Where(p => p.owner != ModEntry.MOD_ID)
+				.Where(p => p.owner != MOD_ID)
 				.GroupBy(p => p.owner)
 				.Select(g => $"['{g.Key}': {string.Join(", ", g)}]");
 

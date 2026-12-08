@@ -210,8 +210,8 @@ namespace HappyHomeDesigner.Data
 					foreach (var item in chest.Items)
 						inv.Add(item);
 
-				else if (obj.QualifiedItemId == "(O)" + AssetManager.PORTABLE_ID)
-					inv.Add(ItemRegistry.Create("(T)" + AssetManager.PORTABLE_ID));
+				else if (obj.QualifiedItemId == "(O)" + PORTABLE_ID)
+					inv.Add(ItemRegistry.Create("(T)" + PORTABLE_ID));
 
 				else if (obj is not StardewValley.Objects.Furniture)
 					inv.Add(furn.heldObject.Value);

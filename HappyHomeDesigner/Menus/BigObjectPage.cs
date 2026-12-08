@@ -9,7 +9,7 @@ namespace HappyHomeDesigner.Menus
 {
 	internal class BigObjectPage : VariantPage<BigObjectEntry, SObject>
 	{
-		public BigObjectPage() : base(ModEntry.MOD_ID + "/favorite_craftables", "craftable")
+		public BigObjectPage() : base(MOD_ID + "/favorite_craftables", "craftable")
 		{
 			iconRow = 64;
 			filter_count = 2;

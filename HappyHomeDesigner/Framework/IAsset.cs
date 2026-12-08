@@ -7,7 +7,7 @@ namespace HappyHomeDesigner.Framework;
 
 public interface IAsset
 {
-	public string Path { get; }
+	public string Source { get; }
 	public string Id { get; }
 	public IAssetName Name { get; }
 	public bool IsServer { get; }
@@ -21,7 +21,7 @@ internal sealed class Asset<T>(
 		Action<IAssetData>? edit = null, Func<object>? load = null, AssetLoadPriority priority = AssetLoadPriority.Medium
 	) : IAsset where T : class
 {
-	public string Path => path;
+	public string Source => sourceFile;
 
 	public string Id => id;
 

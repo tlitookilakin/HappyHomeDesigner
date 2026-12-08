@@ -15,5 +15,5 @@ internal static class Constants
 	public const string FAIRY_MAIL = MOD_ID + "_FairyMail";
 	public const string BLUEPRINT_ID = MOD_ID + "_BlueprintBook";
 	public const string TEXT_PATH = "Mods/" + MOD_ID + "/Strings";
-
+	public const string DYNAMIC_PATH = "Mods/" + MOD_ID + "/DynamicTexture";
 }

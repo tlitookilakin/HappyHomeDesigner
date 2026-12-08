@@ -47,7 +47,7 @@ namespace HappyHomeDesigner
 			AssetManager.Init(Helper, config);
 			InventoryWatcher.Init(Helper);
 			Commands.BindAll(Helper);
-			Debug.Init(Helper);
+			HotReload.Init(Helper);
 		}
 
 		private void OnReturnToTitle(object sender, ReturnedToTitleEventArgs e)

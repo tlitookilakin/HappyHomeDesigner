@@ -18,7 +18,7 @@ namespace HappyHomeDesigner.Menus
 	public class Catalog : IClickableMenu
 	{
 		public static readonly PerScreen<Catalog> ActiveMenu = new();
-		private static Texture2D MenuTexture => AssetManager.MenuTexture;
+		internal static Texture2D MenuTexture => AssetManager.MenuTexture;
 		private static bool WasJustHovered = false;
 		private static readonly PerScreen<Catalog> LastMenu = new();
 

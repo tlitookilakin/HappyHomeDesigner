@@ -22,7 +22,7 @@ namespace HappyHomeDesigner.Framework
 		private static void SaveLoaded(object sender, SaveLoadedEventArgs e)
 		{
 			// already unlocked, skip checks
-			if (Game1.MasterPlayer.hasOrWillReceiveMail(AssetManager.CARD_MAIL))
+			if (Game1.MasterPlayer.hasOrWillReceiveMail(CARD_MAIL))
 				return;
 
 			// scan for rare catalogues in inventories
@@ -40,7 +40,7 @@ namespace HappyHomeDesigner.Framework
 					{
 						if (required.Remove(furn.QualifiedItemId))
 						{
-							Game1.MasterPlayer.modData[ModEntry.MOD_ID + "_Found_" + furn.QualifiedItemId] = "T";
+							Game1.MasterPlayer.modData[MOD_ID + "_Found_" + furn.QualifiedItemId] = "T";
 							if (required.Count is 0)
 								return false;
 						}
@@ -51,23 +51,23 @@ namespace HappyHomeDesigner.Framework
 
 			// validate
 			if (required.Count is 0 || HasAll(Game1.MasterPlayer.modData))
-				Game1.addMailForTomorrow(AssetManager.CARD_MAIL, false, true);
+				Game1.addMailForTomorrow(CARD_MAIL, false, true);
 		}
 
 		private static void InventoryChanged(object sender, InventoryChangedEventArgs ev)
 		{
-			if (Game1.MasterPlayer.hasOrWillReceiveMail(AssetManager.CARD_MAIL))
+			if (Game1.MasterPlayer.hasOrWillReceiveMail(CARD_MAIL))
 			{
 				// if the player has unlocked and obtained the deluxe catalogue, mail them about fairy dust
 				if (
-					!Game1.MasterPlayer.hasOrWillReceiveMail(AssetManager.FAIRY_MAIL) &&
+					!Game1.MasterPlayer.hasOrWillReceiveMail(FAIRY_MAIL) &&
 					ev.Added.Where(i => 
 						i is not null && i.Stack > 0 && 
-						i.QualifiedItemId is "(F)" + AssetManager.DELUXE_ID
+						i.QualifiedItemId is "(F)" + DELUXE_ID
 					).Any()
 				)
 				{
-					Game1.addMailForTomorrow(AssetManager.FAIRY_MAIL, false, true);
+					Game1.addMailForTomorrow(FAIRY_MAIL, false, true);
 				}
 
 				return;
@@ -78,7 +78,7 @@ namespace HappyHomeDesigner.Framework
 				rareAdded = FindRareCatalogue(item);
 
 			if (rareAdded && HasAll(Game1.MasterPlayer.modData))
-				Game1.addMailForTomorrow(AssetManager.CARD_MAIL, false, true);
+				Game1.addMailForTomorrow(CARD_MAIL, false, true);
 		}
 
 		private static bool FindRareCatalogue(Item item, IList<string> cache = null)
@@ -89,7 +89,7 @@ namespace HappyHomeDesigner.Framework
 					(cache is not null && cache.Remove(item.QualifiedItemId)) ||
 					(cache is null && RareCatalogueIDs.Contains(item.QualifiedItemId))
 				){
-					Game1.MasterPlayer.modData[ModEntry.MOD_ID + "_Found_" + item.QualifiedItemId] = "T";
+					Game1.MasterPlayer.modData[MOD_ID + "_Found_" + item.QualifiedItemId] = "T";
 					return true;
 				}
 			}
@@ -99,7 +99,7 @@ namespace HappyHomeDesigner.Framework
 		private static bool HasAll(ModDataDictionary data)
 		{
 			for (int i = 0; i < RareCatalogueIDs.Length; i++)
-				if (!data.ContainsKey(ModEntry.MOD_ID + "_Found_" + RareCatalogueIDs[i]))
+				if (!data.ContainsKey(MOD_ID + "_Found_" + RareCatalogueIDs[i]))
 					return false;
 
 			return true;

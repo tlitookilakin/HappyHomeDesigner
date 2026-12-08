@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Newtonsoft.Json.Linq;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
+using StardewModdingAPI.Utilities;
 using StardewValley;
 using StardewValley.GameData.Objects;
 using StardewValley.GameData.Powers;
@@ -11,7 +12,9 @@ using StardewValley.GameData.Shops;
 using StardewValley.GameData.Tools;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 
 namespace HappyHomeDesigner.Framework
 {
@@ -70,6 +73,7 @@ namespace HappyHomeDesigner.Framework
 		// asset handling
 		private static readonly Dictionary<IAssetName, IAsset> assets = [];
 		private static readonly Dictionary<string, IAsset> caches = [];
+		private static readonly Dictionary<string, IAsset> fileNames = [];
 		private static readonly IAsset[] rawAssets = 
 		[
 			new Asset<Texture2D>("ui", $"Mods/{MOD_ID}/UI", false, load: LoadUI, priority: AssetLoadPriority.Exclusive),
@@ -87,8 +91,7 @@ namespace HappyHomeDesigner.Framework
 			new Asset<Dictionary<string, ObjectData>>("items", "Data/Objects", true, edit: BindInclude<Dictionary<string, ObjectData>>("assets/objects.json")),
 			new Asset<Dictionary<string, string>>("mail", "Data/Mail", true, edit: AddMail),
 			new Asset<Dictionary<string, string>>("tools", "Data/Tools", true, edit: BindInclude<Dictionary<string, ToolData>>("assets/tools.json")),
-			new Asset<Dictionary<string, ShopData>>("shops", "Data/Shops", false, edit: TagShops),
-			new Asset<Texture2D>("dynamic", $"Mods/{MOD_ID}/Dynamic", false, load: DynamicSprites.LoadBuffer, priority: AssetLoadPriority.Exclusive)
+			new Asset<Dictionary<string, ShopData>>("shops", "Data/Shops", false, edit: TagShops)
 		];
 
 		private static IEnumerable<KeyValuePair<string, string>> TranslationKeys;
@@ -140,7 +143,23 @@ namespace HappyHomeDesigner.Framework
 			menuTexture = (Asset<Texture2D>)caches["ui"];
 			overlayTexture = (Asset<Texture2D>)caches["overlay"];
 			itemTexture = (Asset<Texture2D>)caches["items"];
+
+			#if DEBUG
+			foreach (var asset in rawAssets)
+				if (asset.Source != null)
+					fileNames[PathUtilities.NormalizePath(asset.Source)] = asset;
+
+			HotReload.FileUpdated += HotReloadAssets;
+			#endif
 		}
+
+		#if DEBUG
+		private static void HotReloadAssets(string file)
+		{
+			if (fileNames.TryGetValue(file, out var asset))
+				asset.Invalidate(true);
+		}
+		#endif
 
 		private static void AssetInvalidated(object sender, AssetsInvalidatedEventArgs e)
 		{
@@ -227,15 +246,15 @@ namespace HappyHomeDesigner.Framework
 
 					if (ModEntry.config.EasierTrashCatalogue && data.TryGetValue("ShadowShop", out shop))
 						AddShopEntry(local, shop.Items, "TrashCatalogue");
-				}
 
-				#if DEBUG
-				if (data.TryGetValue("Catalogue", out var catalogue))
-				{
-					AddShopEntry(local, shop.Items, "DEBUG_HOUSEPLANT");
-					AddShopEntry(local, shop.Items, "DEBUG_STONE");
+					#if DEBUG
+					if (data.TryGetValue("Catalogue", out var catalogue))
+					{
+						AddShopEntry(local, shop.Items, "DEBUG_HOUSEPLANT");
+						AddShopEntry(local, shop.Items, "DEBUG_STONE");
+					}
+					#endif
 				}
-				#endif
 			}
 		}
 
@@ -253,6 +272,28 @@ namespace HappyHomeDesigner.Framework
 			entry.Id = $"{MOD_ID}_{which}";
 
 			to.Add(entry);
+		}
+
+		public static Effect? LoadEffect(string path, string? asm = null)
+		{
+			asm ??= Assembly.GetCallingAssembly().GetName().Name;
+			try
+			{
+				using Stream stream =
+#if DEBUG
+				File.OpenRead(Path.Join(HotReload.FolderPath, path));
+#else
+				typeof(ModUtilities).Assembly.GetManifestResourceStream(asm + '.' + path.Replace('/', '.').Replace('\\', '.'));
+#endif
+
+				using var reader = new BinaryReader(stream);
+				return new(Game1.graphics.GraphicsDevice, reader.ReadBytes((int)stream.Length));
+			}
+			catch (Exception e)
+			{
+				LogError($"Could not load effect '{path}':\n{e}");
+				return null;
+			}
 		}
 	}
 }

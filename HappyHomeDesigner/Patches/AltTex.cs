@@ -201,7 +201,7 @@ namespace HappyHomeDesigner.Patches
 					"Alternative Textures patch state is corrupted; compat is marked as applied but reverse patcher is not valid! " +
 					"This should never happen and something is very wrong with your game!"
 				);
-				new Harmony(ModEntry.MOD_ID).Unpatch(
+				new Harmony(MOD_ID).Unpatch(
 					typeof(SObject).GetMethod(nameof(SObject.drawInMenu),
 						[typeof(SpriteBatch), typeof(Vector2), typeof(float), typeof(float),
 						typeof(float), typeof(StackDrawType), typeof(Color), typeof(bool)]

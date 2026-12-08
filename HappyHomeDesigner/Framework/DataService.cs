@@ -8,7 +8,7 @@ namespace HappyHomeDesigner.Framework
 {
 	public static class DataService
 	{
-		public const string PATH = ModEntry.MOD_ID + "_Layouts";
+		public const string PATH = MOD_ID + "_Layouts";
 
 		public static List<RoomLayoutData> GetLayoutsFor(GameLocation where)
 		{
