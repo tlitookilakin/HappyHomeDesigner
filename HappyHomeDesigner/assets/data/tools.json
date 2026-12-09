@@ -2,9 +2,9 @@
 	"/HandCatalogue": {
 		"DisplayName": "[LocalizedText Mods/@/Strings:item.portable.name]",
 		"Description": "[LocalizedText Mods/@/Strings:item.portable.desc]",
-		"TexturePath": "Mods/@/Catalogue",
+		"Texture": "Mods/@/DynamicTexture",
 		"Name": "Architect's Catalogue",
-		"SpriteIndex": 9,
+		"SpriteIndex": 3,
 		"ClassName": "GenericTool",
 		"SetProperties": {
 			"InstantUse": true
@@ -13,9 +13,9 @@
 	"/BlueprintBook": {
 		"DisplayName": "[LocalizedText Mods/@/Strings:item.blueprint.name]",
 		"Description": "[LocalizedText Mods/@/Strings:item.blueprint.desc]",
-		"TexturePath": "Mods/@/Catalogue",
+		"Texture": "Mods/@/DynamicTexture",
 		"Name": "Blueprint Book",
-		"SpriteIndex": 28,
+		"SpriteIndex": 7,
 		"ClassName": "GenericTool",
 		"SetProperties": {
 			"InstantUse": true

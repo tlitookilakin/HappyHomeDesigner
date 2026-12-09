@@ -18,9 +18,11 @@ internal class DynamicSprites
 	private static SpriteBatch sb;
 	private static Effect architectFX;
 	private static Effect designerFX;
+	private static Effect blueprintFX;
 
 	private const string ARCHITECT_PATH = "assets/fx/architect.mgfx";
 	private const string DESIGNER_PATH = "assets/fx/designer.mgfx";
+	private const string BLUEPRINT_PATH = "assets/fx/blueprint.mgfx";
 
 	public static void Initialize(IModHelper helper)
 	{
@@ -32,11 +34,20 @@ internal class DynamicSprites
 
 		architectFX = AssetManager.LoadEffect(ARCHITECT_PATH);
 		designerFX = AssetManager.LoadEffect(DESIGNER_PATH);
+		blueprintFX = AssetManager.LoadEffect(BLUEPRINT_PATH);
+
+		SetStaticUniforms();
 
 		#if DEBUG
 		HotReload.FileUpdated += ReloadShaders;
 		HotReload.SourceFileChanged += CompileShaders;
 		#endif
+	}
+
+	private static void SetStaticUniforms()
+	{
+		blueprintFX?.Parameters["ColorA"]?.SetValue(Color.RoyalBlue.ToVector4());
+		blueprintFX?.Parameters["ColorB"]?.SetValue(Color.Turquoise.ToVector4());
 	}
 
 	private static void SetBuffer(IReflectedProperty<Dictionary<string, object>> field)
@@ -59,13 +70,9 @@ internal class DynamicSprites
 		Game1.SetRenderTarget(buffer);
 
 		Game1.graphics.GraphicsDevice.Clear(Color.Transparent);
-		sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
 
 		DrawCollectors(new(0, 0));
 		DrawBlueprint(new(48, 16));
-
-		sb.End();
-
 		DrawDesigners(new(16, 0));
 		DrawArchitects(new(48, 0));
 
@@ -74,24 +81,32 @@ internal class DynamicSprites
 
 	private static void DrawCollectors(Point position)
 	{
-		float offset = (float)Math.Sin(Game1.ticks * (Math.Tau / 100.0)) * 2f;
+		sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp);
+		float offset = (float)Math.Sin(Game1.ticks * .05f);
+		offset *= 6f;
 		sb.Draw(AssetManager.ItemTexture, new Rectangle(position.X, position.Y + 16, 16, 32), new(32, 0, 16, 32), Color.White);
-		sb.Draw(AssetManager.ItemTexture, new Rectangle(position.X, position.Y + (int)offset + 16, 16, 16), new(48, 0, 16, 16), Color.White);
+		sb.Draw(AssetManager.ItemTexture, new Vector2(position.X, position.Y + offset + 12), new(48, 0, 16, 16), Color.White);
+		sb.End();
 	}
 
 	private static void DrawBlueprint(Point position)
 	{
-		var c = Utility.Get2PhaseColor(Color.Turquoise, Color.RoyalBlue);
 		var dest = new Rectangle(position, new(16, 16));
+		blueprintFX?.Parameters["Time"]?.SetValue((float)Game1.ticks);
 
-		sb.Draw(AssetManager.ItemTexture, dest, new Rectangle(0, 112, 16, 16), Color.White);
-		sb.Draw(AssetManager.ItemTexture, dest, new Rectangle(16, 112, 16, 16), c);
+		sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
+		sb.Draw(AssetManager.ItemTexture, dest, new Rectangle(0, 80, 16, 16), Color.White);
+		sb.End();
+
+		sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, effect: blueprintFX);
+		sb.Draw(AssetManager.ItemTexture, dest, new Rectangle(16, 80, 16, 16), Color.White);
+		sb.End();
 	}
 
 	private static void DrawDesigners(Point position)
 	{
 		var dest = new Rectangle(position, new(32, 32));
-		designerFX?.Parameters["time"]?.SetValue(Game1.ticks);
+		designerFX?.Parameters["Time"]?.SetValue((float)Game1.ticks);
 
 		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp);
 		sb.Draw(AssetManager.ItemTexture, dest, new(0, 48, 32, 32), Color.White);
@@ -105,14 +120,14 @@ internal class DynamicSprites
 	private static void DrawArchitects(Point position)
 	{
 		var dest = new Rectangle(position, new(16, 16));
-		architectFX?.Parameters["time"]?.SetValue(Game1.ticks);
+		architectFX?.Parameters["Time"]?.SetValue((float)Game1.ticks);
 
 		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp);
-		sb.Draw(AssetManager.ItemTexture, dest, new(0, 48, 16, 16), Color.White);
+		sb.Draw(AssetManager.ItemTexture, dest, new(16, 32, 16, 16), Color.White);
 		sb.End();
 
 		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, effect: architectFX);
-		sb.Draw(AssetManager.ItemTexture, dest, new(32, 48, 16, 16), Color.White);
+		sb.Draw(AssetManager.ItemTexture, dest, new(32, 32, 16, 16), Color.White);
 		sb.End();
 	}
 
@@ -140,7 +155,15 @@ internal class DynamicSprites
 			case DESIGNER_PATH:
 				designerFX = AssetManager.LoadEffect(DESIGNER_PATH);
 				break;
+
+			case BLUEPRINT_PATH:
+				blueprintFX = AssetManager.LoadEffect(BLUEPRINT_PATH);
+				break;
+
+			default: return;
 		}
+
+		SetStaticUniforms();
 	}
 	#endif
 }

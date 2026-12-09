@@ -91,23 +91,25 @@ namespace HappyHomeDesigner.Framework
 				load: () => new Dictionary<string, StyleCollection>(StringComparer.OrdinalIgnoreCase)
 			),
 			new Asset<Texture2D>("booksprite", "LooseSprites/Book_Animation", false),
-			new Asset<Dictionary<string, string>>("furniture", "Data/Furniture", true, edit: BindInclude<Dictionary<string, string>>("assets/data/furniture.json")),
-			new Asset<Dictionary<string, PowersData>>("powers", "Data/Powers", true, edit: BindInclude<Dictionary<string, PowersData>>("assets/data/powers.json")),
-			new Asset<Dictionary<string, ObjectData>>("items", "Data/Objects", true, edit: BindInclude<Dictionary<string, ObjectData>>("assets/data/objects.json")),
+			new Asset<Dictionary<string, string>>("furniture", "Data/Furniture", true, edit: BindInclude<string>("assets/data/furniture.json")),
+			new Asset<Dictionary<string, PowersData>>("powers", "Data/Powers", true, edit: BindInclude<PowersData>("assets/data/powers.json")),
+			new Asset<Dictionary<string, ObjectData>>("objects", "Data/Objects", true, edit: BindInclude<ObjectData>("assets/data/objects.json")),
 			new Asset<Dictionary<string, string>>("mail", "Data/Mail", true, edit: AddMail),
-			new Asset<Dictionary<string, string>>("tools", "Data/Tools", true, edit: BindInclude<Dictionary<string, ToolData>>("assets/data/tools.json")),
+			new Asset<Dictionary<string, string>>("tools", "Data/Tools", true, edit: BindInclude<ToolData>("assets/data/tools.json")),
 			new Asset<Dictionary<string, ShopData>>("shops", "Data/Shops", false, edit: TagShops),
 			new Asset<Texture2D>("logo", $"Mods/{MOD_ID}/Logo", false, "assets/textures/logo.png"),
 		];
 
 		private static IEnumerable<KeyValuePair<string, string>> TranslationKeys;
 		private static IModContentHelper ModContent;
+		private static IGameContentHelper GameContent;
 
 		private static IAssetName FurnitureName;
 
 		public static void Init(IModHelper helper, Config config)
 		{
 			ModContent = helper.ModContent;
+			GameContent = helper.GameContent;
 			TranslationKeys = helper.Translation.GetTranslations().Select(static t => new KeyValuePair<string, string>(t.Key, t));
 			DynamicSprites.Initialize(helper);
 
@@ -164,7 +166,26 @@ namespace HappyHomeDesigner.Framework
 		private static void HotReloadAssets(string file)
 		{
 			if (fileNames.TryGetValue(file, out var asset))
+			{
 				asset.Invalidate(true);
+			}
+			else if (file.StartsWith(Path.Join("assets", "data")))
+			{
+				var name = Path.GetFileNameWithoutExtension(file) switch
+				{
+					"tools" => "Data/Tools",
+					"furniture" => "Data/Furniture",
+					"objects" => "Data/Objects",
+					"powers" => "Data/Powers",
+					"shops" => "Data/Shops",
+					_ => null
+				};
+
+				if (name is null)
+					return;
+
+				GameContent.InvalidateCache(name);
+			}
 		}
 		#endif
 
@@ -190,7 +211,7 @@ namespace HappyHomeDesigner.Framework
 
 		private static void IncludeAsset<T>(string local, IAssetData raw)
 		{
-			var dict = raw.AsDictionary<string, T>().Data;
+			var dict = raw.Data as IDictionary<string, T> ?? raw.AsDictionary<string, T>().Data;
 			var entries = ModContent.Load<JObject>(local);
 
 			foreach (var entry in entries)
@@ -228,7 +249,7 @@ namespace HappyHomeDesigner.Framework
 				);
 
 				data.TryAdd(FAIRY_MAIL,
-					$"[letterbg 2]{Game1.content.LoadString("mail.fairyDust.text")}[#]{Game1.content.LoadString("mail.fairyDust.name")}"
+					$"[letterbg 2]{Game1.content.LoadString($"{TEXT_PATH}:mail.fairyDust.text")}[#]{Game1.content.LoadString($"{TEXT_PATH}:mail.fairyDust.name")}"
 				);
 			}
 		}
@@ -284,6 +305,7 @@ namespace HappyHomeDesigner.Framework
 		public static Effect? LoadEffect(string path, string? asm = null)
 		{
 			asm ??= Assembly.GetCallingAssembly().GetName().Name;
+			var fname = Path.Join(HotReload.FolderPath, path);
 			try
 			{
 				using Stream stream =

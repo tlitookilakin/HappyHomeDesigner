@@ -25,8 +25,20 @@ namespace HappyHomeDesigner.Patches
 		{
 			helper
 				.With<Tool>(nameof(Tool.DoFunction)).Postfix(OpenIfCatalogue)
-				.With(nameof(Tool.drawInMenu)).Postfix(DrawInMenu)
-				.With<GameLocation>(nameof(GameLocation.checkAction)).Transpiler(InjectAddCatalogue);
+				.With<GameLocation>(nameof(GameLocation.checkAction)).Transpiler(InjectAddCatalogue)
+				.With<Furniture>(nameof(Furniture.draw)).Postfix(DrawPatch);
+		}
+
+		private static void DrawPatch(Furniture __instance, SpriteBatch spriteBatch, int x, int y, float alpha)
+		{
+			if (__instance.heldObject.Value is Item item && item.QualifiedItemId is "(O)" + PORTABLE_ID)
+			{
+				DrawInWorld(
+					item, spriteBatch,
+					new(__instance.boundingBox.Center.X - 32, __instance.boundingBox.Center.Y - (__instance.drawHeldObjectLow.Value ? 32 : 85)),
+					(__instance.boundingBox.Bottom + 1) * PIXEL_DEPTH
+				);
+			}
 		}
 
 		private static void OpenIfCatalogue(Tool __instance, Farmer who)
@@ -47,32 +59,6 @@ namespace HappyHomeDesigner.Patches
 				Game1.activeClickableMenu = new BlueprintMenu(Game1.currentLocation);
 				return;
 			}
-		}
-
-		private static void DrawInMenu(Tool __instance, SpriteBatch spriteBatch, Vector2 location, 
-			float scaleSize, float transparency, float layerDepth, Color color)
-		{
-			if (
-				__instance.QualifiedItemId != "(T)" + PORTABLE_ID &&
-				__instance.QualifiedItemId != "(T)" + BLUEPRINT_ID)
-				return;
-
-			var data = ItemRegistry.GetDataOrErrorItem(__instance.QualifiedItemId);
-			var source = data.GetSourceRect();
-			source.X = source.Right;
-
-			Color tint = __instance.QualifiedItemId switch
-			{
-				"(T)" + PORTABLE_ID => Utility.GetPrismaticColor(5),
-				"(T)" + BLUEPRINT_ID => Utility.Get2PhaseColor(Color.Turquoise, Color.RoyalBlue),
-				_ => Color.White
-			};
-
-			spriteBatch.Draw(
-				data.GetTexture(), location + menuOffset, source, 
-				color.Mult(tint) * transparency, 
-				0f, menuOrigin, scaleSize * 4f, SpriteEffects.None, layerDepth
-			);
 		}
 
 		private static IEnumerable<CodeInstruction> InjectAddCatalogue(IEnumerable<CodeInstruction> source, ILGenerator gen)
@@ -176,11 +162,20 @@ namespace HappyHomeDesigner.Patches
 			);
 			fdata.LastTickedAt = Game1.ticks;
 
-			batch.Draw(texture, localPos, new Rectangle(fdata.Frame * 20, 0, 20, 20), Color.White, 
-				0f, Vector2.Zero, 4f, SpriteEffects.None, depth + DISCRIMINATOR);
+			if (fdata.Frame is 0)
+			{
+				var data = ItemRegistry.GetDataOrErrorItem("(T)" + PORTABLE_ID);
+				batch.Draw(data.GetTexture(), localPos + new Vector2(20f, 9f), data.GetSourceRect(), Color.White,
+					0f, Vector2.Zero, 4f, SpriteEffects.None, depth + DISCRIMINATOR);
+			}
+			else
+			{
+				batch.Draw(texture, localPos, new Rectangle(fdata.Frame * 20, 0, 20, 20), Color.White,
+					0f, Vector2.Zero, 4f, SpriteEffects.None, depth + DISCRIMINATOR);
 
-			batch.Draw(texture, localPos, new Rectangle(fdata.Frame * 20, 20, 20, 20), Utility.GetPrismaticColor(5), 
-				0f, Vector2.Zero, 4f, SpriteEffects.None, depth + DISCRIMINATOR * 2f);
+				batch.Draw(texture, localPos, new Rectangle(fdata.Frame * 20, 20, 20, 20), Utility.GetPrismaticColor(5, 2f),
+					0f, Vector2.Zero, 4f, SpriteEffects.None, depth + DISCRIMINATOR * 2f);
+			}
 		}
 
 		private static Vector2 GetAnimationFrameAndOffset(ref int frame, bool on, bool offsetOnly)
@@ -188,7 +183,7 @@ namespace HappyHomeDesigner.Patches
 			const int startLoop = 8;
 			const int endLoop = 37;
 			const int pause = 20;
-			const float closeOffset = -3.5f * 4f;
+			const float closeOffset = -5.5f * 4f;
 			const float offset = -2.5f * 4f;
 
 			if (!offsetOnly)

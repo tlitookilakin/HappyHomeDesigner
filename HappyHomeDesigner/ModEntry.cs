@@ -44,10 +44,10 @@ namespace HappyHomeDesigner
 			helper.Events.Player.Warped += OnWarp;
 			helper.Events.GameLoop.ReturnedToTitle += OnReturnToTitle;
 
+			HotReload.Init(Helper);
 			AssetManager.Init(Helper, config);
 			InventoryWatcher.Init(Helper);
 			Commands.BindAll(Helper);
-			HotReload.Init(Helper);
 		}
 
 		private void OnReturnToTitle(object sender, ReturnedToTitleEventArgs e)
@@ -114,7 +114,6 @@ namespace HappyHomeDesigner
 			SearchFocusFix.Apply(harmony);
 			ItemReceive.Apply(harmony);
 			HandCatalogue.Apply(harmony);
-			CatalogFX.Apply(harmony);
 			Misc.Apply(harmony);
 			CraftablePlacement.Apply(harmony);
 			Freeplace.Apply(harmony);
