@@ -1,14 +1,10 @@
 ﻿using HappyHomeDesigner.Framework;
 using HappyHomeDesigner.Menus;
-using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Objects;
 using System;
-using System.Collections.Generic;
-using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 
 namespace HappyHomeDesigner.Patches
@@ -25,7 +21,6 @@ namespace HappyHomeDesigner.Patches
 		{
 			helper
 				.With<Tool>(nameof(Tool.DoFunction)).Postfix(OpenIfCatalogue)
-				.With<GameLocation>(nameof(GameLocation.checkAction)).Transpiler(InjectAddCatalogue)
 				.With<Furniture>(nameof(Furniture.draw)).Postfix(DrawPatch);
 		}
 
@@ -59,91 +54,6 @@ namespace HappyHomeDesigner.Patches
 				Game1.activeClickableMenu = new BlueprintMenu(Game1.currentLocation);
 				return;
 			}
-		}
-
-		private static IEnumerable<CodeInstruction> InjectAddCatalogue(IEnumerable<CodeInstruction> source, ILGenerator gen)
-		{
-			var il = new CodeMatcher(source, gen);
-
-			il
-				.MatchStartForward(
-					new(OpCodes.Ldarg_0),
-					new(OpCodes.Ldfld, typeof(GameLocation).GetField(nameof(GameLocation.furniture)))
-				)
-				.MatchStartForward(
-					new(OpCodes.Ldloc_S),
-					new(OpCodes.Brfalse_S)
-				)
-				.MatchStartForward(
-					new(OpCodes.Ldarg_3),
-					new(OpCodes.Callvirt, typeof(Farmer).GetProperty(nameof(Farmer.ActiveObject)).GetMethod)
-				);
-
-			if (il.IsInvalid)
-			{
-				LogError("Failed to find injection point for catalogue placement");
-				return null;
-			}
-
-			var injection = il.Pos;
-
-			il
-				.MatchStartForward(new CodeMatch(OpCodes.Brfalse_S))
-				.MatchStartForward(new CodeMatch(OpCodes.Ldloc_S));
-
-			if (il.IsInvalid)
-			{
-				LogError("Failed to find furniture local for catalogue placement");
-				return null;
-			}
-
-			var furniture = il.Instruction.operand;
-
-			il
-				.MatchStartForward(
-					new(OpCodes.Callvirt, typeof(StardewValley.Object).GetMethod(nameof(Furniture.performObjectDropInAction))),
-					new(OpCodes.Brfalse_S)
-				)
-				.MatchStartForward(
-					new(OpCodes.Stloc_S),
-					new(OpCodes.Leave)
-				);
-
-			if (il.IsInvalid)
-			{
-				LogError("Failed to find return point for catalogue placement");
-				return null;
-			}
-
-			var retVal = il.Instruction.Clone();
-			retVal.labels.Clear();
-			il.Advance(1);
-			var retLoc = il.Instruction.Clone();
-			retLoc.labels.Clear();
-
-			il
-				.Advance(injection - il.Pos)
-				.CreateLabel(out var skip)
-				.InsertAndAdvance(
-					new(OpCodes.Ldloc, furniture),
-					new(OpCodes.Ldarg_3),
-					new(OpCodes.Call, typeof(HandCatalogue).GetMethod(nameof(TryInsertCatalogue))),
-					new(OpCodes.Brfalse, skip),
-					new(OpCodes.Ldc_I4_1),
-					retVal,
-					retLoc
-				);
-
-			var ret = il.InstructionEnumeration();
-			return ret;
-		}
-
-		public static bool TryInsertCatalogue(Furniture what, Farmer who)
-		{
-			return
-				who.ActiveItem is not null && 
-				who.ActiveItem.QualifiedItemId is "(T)" + PORTABLE_ID &&
-				what.performObjectDropInAction(ItemRegistry.Create("(O)" + PORTABLE_ID), false, who);
 		}
 
 		internal static void DrawInWorld(Item held, SpriteBatch batch, Vector2 position, float depth)
