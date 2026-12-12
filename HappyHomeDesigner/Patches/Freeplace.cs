@@ -69,7 +69,7 @@ namespace HappyHomeDesigner.Patches
 			);
 		}
 
-		[HarmonyBefore("bubuge.CommercializationOfStardewValley")]
+		[HarmonyPriority(0)]
 		private static IEnumerable<CodeInstruction> InjectDepth(IEnumerable<CodeInstruction> source)
 		{
 			var il = new CodeMatcher(source);

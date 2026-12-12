@@ -35,8 +35,6 @@ namespace HappyHomeDesigner
 			config = Helper.ReadConfig<Config>();
 			api = new();
 
-			WallOfShame(helper);
-
 			helper.Events.GameLoop.GameLaunched += Launched;
 			helper.Events.Input.ButtonPressed += OnButtonPressed;
 			helper.Events.Input.ButtonReleased += OnButtonReleased;
@@ -121,16 +119,6 @@ namespace HappyHomeDesigner
 			AltTex.Apply(harmony);
 			Compat.Apply(harmony);
 			PreciseFurniture.Apply(harmony);
-		}
-
-		private static void WallOfShame(IModHelper Helper)
-		{
-			var active = greylist.Where(Helper.ModRegistry.IsLoaded).ToList();
-
-			if (active.Count is 0)
-				return;
-
-			LogInfo(string.Format(Helper.Translation.Get("logging.aiModWarning"), active.Count, string.Join(", ", active)));
 		}
 	}
 }
