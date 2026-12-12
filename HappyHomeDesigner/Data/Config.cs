@@ -66,7 +66,6 @@ namespace HappyHomeDesigner.Data
 		public bool ReplaceRareCatalogs { get; set; }
 		public KeybindList ToggleShortcut { get; set; }
 		public bool AlwaysLockScroll { get; set; }
-		public bool ClientMode { get; set; }
 		public bool EarlyDeluxe { get; set; }
 		public KeybindList OpenMenu { get; set; }
 		public string UiSkin
@@ -121,7 +120,6 @@ namespace HappyHomeDesigner.Data
 			gmcm.QuickBind(man, this, nameof(ExtendedCategories));
 			gmcm.QuickBind(man, this, nameof(PauseTime));
 			gmcm.QuickBind(man, this, nameof(QuickDelete));
-			gmcm.QuickBind(man, this, nameof(ClientMode), true);
 			gmcm.QuickBind(man, this, nameof(Magnify));
 			gmcm.QuickBind(man, this, nameof(PickupCraftables));
 			gmcm.QuickBind(man, this, nameof(DisableBlueprintChecks));
@@ -185,7 +183,6 @@ namespace HappyHomeDesigner.Data
 			ReplaceRareCatalogs = true;
 			ToggleShortcut = new(SButton.None);
 			AlwaysLockScroll = false;
-			ClientMode = false;
 			EarlyDeluxe = false;
 			OpenMenu = new(SButton.None);
 			UiSkin = "Auto";
