@@ -1,4 +1,5 @@
 ﻿using HappyHomeDesigner.Menus;
+using StardewValley;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -6,7 +7,8 @@ namespace HappyHomeDesigner.Framework
 {
 	public class API : IHomeDesignerAPI
 	{
-		private readonly HashSet<IHomeDesignerAPI.ICatalogueProvider> providers = [];
+		private readonly HashSet<IHomeDesignerAPI.ICatalogueProvider> catalogueProviders = [];
+		private readonly HashSet<IHomeDesignerAPI.IItemVariantProvider> variantProviders = [];
 		private Dictionary<string, string> shopsByFurniture;
 		private Dictionary<string, string> furnitureByShops;
 
@@ -35,7 +37,12 @@ namespace HappyHomeDesigner.Framework
 
 		public void AddCatalogueProvider(IHomeDesignerAPI.ICatalogueProvider provider)
 		{
-			providers.Add(provider);
+			catalogueProviders.Add(provider);
+		}
+
+		public void AddItemVariantProducer(IHomeDesignerAPI.IItemVariantProvider provider)
+		{
+			variantProviders.Add(provider);
 		}
 
 		public void InvalidateProviderCache()
@@ -54,9 +61,29 @@ namespace HappyHomeDesigner.Framework
 			return Catalog.ActiveMenu.Value != null;
 		}
 
+		public void SetupVariants()
+		{
+			foreach (var provider in variantProviders)
+				provider.Setup();
+		}
+
+		public bool HasVariant(Item what, string season)
+		{
+			foreach (var provider in variantProviders)
+				if (provider.HasAnyVariants(what, season))
+					return true;
+
+			return false;
+		}
+
+		public IEnumerable<Item> GetVariants(Item source)
+		{
+			return variantProviders.SelectMany(p => p.CreateVariantsFor(source));
+		}
+
 		private void ReloadCache()
 		{
-			var pairs = providers.SelectMany(p => p.GetCatalogues());
+			var pairs = catalogueProviders.SelectMany(p => p.GetCatalogues());
 
 			shopsByFurniture = [];
 			furnitureByShops = [];

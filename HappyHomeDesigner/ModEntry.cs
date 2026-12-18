@@ -98,7 +98,6 @@ namespace HappyHomeDesigner
 			IGMCM.Init(ModManifest, Helper);
 			Patch(new(new(ModManifest.UniqueID)));
 
-			AlternativeTextures.Init(Helper);
 			CustomNPCPaintings.Init();
 			Spacecore.Init();
 			Calcifer.Init(helper);

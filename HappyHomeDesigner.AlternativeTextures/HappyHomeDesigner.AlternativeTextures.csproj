@@ -6,6 +6,7 @@
         <Nullable>enable</Nullable>
 		<EnableHarmony>true</EnableHarmony>
 		<LangVersion>latest</LangVersion>
+		<RootNamespace>AlternativeTexturesPlugin</RootNamespace>
     </PropertyGroup>
 
 	<PropertyGroup>
@@ -16,6 +17,7 @@
     <ItemGroup>
         <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
 	    <ProjectReference Include="..\HappyHomeDesigner\HappyHomeDesigner.csproj" />
+		<Reference Include="AlternativeTextures" HintPath="$(GamePath)\Mods\AlternativeTextures\AlternativeTextures.dll" private="false" />
     </ItemGroup>
 
 </Project>

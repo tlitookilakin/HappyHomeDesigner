@@ -45,10 +45,8 @@ namespace HappyHomeDesigner.Menus
 			if (!HasVariants)
 				return [new FurnitureEntry(Item)];
 
-			List<Furniture> skins = [Item];
-			AlternativeTextures.VariantsOfFurniture(Item, season, skins);
-
-			return skins.Select(f => new FurnitureEntry(f) as VariantEntry<Furniture>).ToList();
+			var variants = ModEntry.api.GetVariants(Item).Select(f => new FurnitureEntry((Furniture)f));
+			return [new FurnitureEntry(Item), .. variants];
 		}
 
 		/// <inheritdoc/>
