@@ -119,7 +119,6 @@ namespace HappyHomeDesigner
 			CraftablePlacement.Apply(harmony);
 			Freeplace.Apply(harmony);
 
-			AltTex.Apply(harmony);
 			Compat.Apply(harmony);
 			PreciseFurniture.Apply(harmony);
 		}

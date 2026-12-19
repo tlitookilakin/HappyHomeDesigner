@@ -13,6 +13,7 @@ public class Entry : PluginEntry
 	{
 		this.api = api;
 		this.helper = helper;
+		Patches.Init(helper, api);
 	}
 
 	public override void GameLaunched()

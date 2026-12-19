@@ -1,5 +1,4 @@
 ﻿using AlternativeTextures.Framework.Models;
-using AlternativeTextures.Framework.Utilities;
 using HappyHomeDesigner;
 using StardewModdingAPI;
 using StardewValley;
@@ -10,12 +9,6 @@ namespace AlternativeTexturesPlugin;
 
 internal class VariantProvider : IHomeDesignerAPI.IItemVariantProvider
 {
-	const string KEY_OWNER = "AlternativeTextureOwner";
-	const string KEY_NAME = "AlternativeTextureName";
-	const string KEY_VARIATION = "AlternativeTextureVariation";
-	const string KEY_SEASON = "AlternativeTextureSeason";
-	const string KEY_DISPLAY_NAME = "AlternativeTextureDisplayName";
-
 	private HashSet<string> Index = [];
 	private readonly IReflectedField<List<AlternativeTextureModel>> listField;
 	private readonly Func<string, string, Season, List<AlternativeTextureModel>> getModels;
