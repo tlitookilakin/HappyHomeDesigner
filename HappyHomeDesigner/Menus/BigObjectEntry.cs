@@ -12,7 +12,7 @@ namespace HappyHomeDesigner.Menus
 
 		/// <inheritdoc/>
 		public BigObjectEntry(SObject Item, Season season, string seasonName, ICollection<string> favorites) : 
-			base(Item, season, seasonName, favorites, "Craftable_"){}
+			base(Item, season, seasonName, favorites){}
 
 		/// <inheritdoc/>
 		public override SObject GetOne()

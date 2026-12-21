@@ -19,20 +19,20 @@ internal class VariantProvider : IHomeDesignerAPI.IItemVariantProvider
 	{
 		var managerField = 
 			typeof(AlternativeTextures.AlternativeTextures)
-			.GetField("textureManager", BindingFlags.NonPublic | BindingFlags.Static)!;
+			.GetField("textureManager", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static)!;
 		var manager = managerField.GetValue(null)!;
 		var config = typeof(AlternativeTextures.AlternativeTextures)!
-			.GetField("modConfig")!.GetValue(null)!;
+			.GetField("modConfig", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
 
-		listField = helper.Reflection.GetField<List<AlternativeTextureModel>>(manager, "_textureManagers");
+		listField = helper.Reflection.GetField<List<AlternativeTextureModel>>(manager, "_alternativeTextures");
 		getModels = managerField.FieldType
-			.GetMethod("GetAvailableTextureModels", BindingFlags.Instance | BindingFlags.NonPublic, [typeof(string), typeof(string), typeof(Season)])!
+			.GetMethod("GetAvailableTextureModels", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, [typeof(string), typeof(string), typeof(Season)])!
 			.CreateDelegate<Func<string, string, Season, List<AlternativeTextureModel>>>(manager);
 		seasonGetter = typeof(AlternativeTextureModel)
-			!.GetProperty("Season")!.GetMethod
+			!.GetProperty("Season", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance)!.GetMethod
 			!.CreateDelegate<Func<AlternativeTextureModel, string>>();
 		isVariationDisabled = config.GetType()
-			!.GetMethod("IsTextureVariationDisabled", BindingFlags.NonPublic | BindingFlags.Instance)
+			!.GetMethod("IsTextureVariationDisabled", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance)
 			!.CreateDelegate<Func<string, int, bool>>(config);
 	}
 
@@ -67,7 +67,7 @@ internal class VariantProvider : IHomeDesignerAPI.IItemVariantProvider
 	public bool HasAnyVariants(Item item, string season)
 	{
 		var id = GetId(item, item.ItemId);
-		var name = item.Name;
+		var name = GetId(item, item.Name);
 		return
 				Index.Contains(id) || Index.Contains(name) ||
 				Index.Contains($"{id}_{season}") || Index.Contains($"{name}_{season}");

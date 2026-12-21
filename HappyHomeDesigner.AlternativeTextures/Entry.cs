@@ -13,11 +13,11 @@ public class Entry : PluginEntry
 	{
 		this.api = api;
 		this.helper = helper;
-		Patches.Init(helper, api);
 	}
 
 	public override void GameLaunched()
 	{
+		Patches.Init(helper, api);
 		api.AddItemVariantProducer(new VariantProvider(helper));
 	}
 }

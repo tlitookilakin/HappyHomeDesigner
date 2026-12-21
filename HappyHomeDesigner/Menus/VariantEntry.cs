@@ -49,13 +49,11 @@ namespace HappyHomeDesigner.Menus
 		/// <param name="season">The local season. Required to accurately check for AT variants.</param>
 		/// <param name="seasonName">The name of the local season. Required to accurately check for AT variants.</param>
 		/// <param name="favorites">A list of favorites, to determine if this item is favorited</param>
-		public VariantEntry(T Item, Season season, string seasonName, ICollection<string> favorites, string prefix)
+		public VariantEntry(T Item, Season season, string seasonName, ICollection<string> favorites)
 		{
 			this.Item = Item;
 			this.season = season;
-			HasVariants =
-				AlternativeTextures.Installed &&
-				AlternativeTextures.HasVariant(prefix + Item.ItemId, prefix + Item.Name, seasonName);
+			HasVariants = ModEntry.api.HasVariant(Item, seasonName);
 			Favorited = favorites.Remove(ToString());
 		}
 

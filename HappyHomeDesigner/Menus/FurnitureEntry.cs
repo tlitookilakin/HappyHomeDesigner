@@ -1,8 +1,6 @@
-﻿using HappyHomeDesigner.Integration;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Objects;
 using System.Collections.Generic;
@@ -16,7 +14,7 @@ namespace HappyHomeDesigner.Menus
 
 		/// <inheritdoc/>
 		public FurnitureEntry(Furniture Item, Season season, string seasonName, ICollection<string> favorites)
-			: base(Item, season, seasonName, favorites, "Furniture_")
+			: base(Item, season, seasonName, favorites)
 		{
 		}
 

@@ -25,20 +25,22 @@ internal static class Patches
 
 	internal static void Init(IModHelper Helper, IHomeDesignerAPI Api)
 	{
+		const BindingFlags FLAGS = BindingFlags.NonPublic | BindingFlags.Public;
+
 		helper = Helper;
 		api = Api;
 		var harmony = new HarmonyHelper(new(MOD_ID));
-		var manager = typeof(AlternativeTextures.AlternativeTextures).GetField("textureManager")!.GetValue(null)!;
-		var config = typeof(AlternativeTextures.AlternativeTextures)!.GetField("modConfig")!.GetValue(null)!;
+		var manager = typeof(AlternativeTextures.AlternativeTextures).GetField("textureManager", BindingFlags.Static | FLAGS)!.GetValue(null)!;
+		var config = typeof(AlternativeTextures.AlternativeTextures)!.GetField("modConfig", BindingFlags.Static | FLAGS)!.GetValue(null)!;
 
 		GetModel = manager.GetType()
-			.GetMethod("GetSpecificTextureModel", BindingFlags.NonPublic | BindingFlags.Instance)
+			.GetMethod("GetSpecificTextureModel", FLAGS | BindingFlags.Instance)
 			!.CreateDelegate<Func<string, AlternativeTextureModel>>(manager);
 		IsVariationDisabled = config.GetType()
-			!.GetMethod("IsTextureVariationDisabled", BindingFlags.NonPublic | BindingFlags.Instance)
+			!.GetMethod("IsTextureVariationDisabled", FLAGS | BindingFlags.Instance)
 			!.CreateDelegate<Func<string, int, bool>>(config);
 		IsFrameValid = typeof(AlternativeTextureModel)
-			.GetMethod("IsFrameValid", BindingFlags.NonPublic | BindingFlags.Instance)
+			.GetMethod("IsFrameValid", FLAGS | BindingFlags.Instance)
 			!.CreateDelegate<Func<AlternativeTextureModel, int, int, bool, bool>>();
 
 		var asm = typeof(AlternativeTextures.AlternativeTextures).Assembly;
