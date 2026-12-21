@@ -324,7 +324,7 @@ namespace HappyHomeDesigner.Menus
 		{
 			overTicks = 0;
 			overText = text;
-			overGlyphs = Glyph.Layout(text, MAIN_WIDTH - 64, Glyph.Alignment.Center, Glyph.Alignment.Center);
+			overGlyphs = Glyph.Layout(text, MAIN_WIDTH - 16, height - 16, Glyph.Alignment.Center, Glyph.Alignment.Center);
 		}
 
 		private void AfterDraw(SpriteBatch b)
@@ -337,7 +337,6 @@ namespace HappyHomeDesigner.Menus
 
 		private void DrawOverlay(SpriteBatch b)
 		{
-
 			if (overText is null)
 				return;
 
@@ -359,7 +358,7 @@ namespace HappyHomeDesigner.Menus
 
 			float amp = 16f * MathF.Max(80 - overTicks, 0) / 80f;
 			var color = Utility.GetPrismaticColor(speedMultiplier: 4f);
-			var position = panel.Center.ToVector2();
+			var position = panel.Location.ToVector2() + new Vector2(8f);
 
 			for(int i = 0; i < overGlyphs.Length; i++)
 			{

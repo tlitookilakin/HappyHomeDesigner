@@ -13,7 +13,7 @@ public record struct Glyph(Vector2 Position, Rectangle Source, Texture2D Texture
 {
 	public enum Alignment { Start, Center, End };
 
-	public static Glyph[] Layout(string text, int width, Alignment halign, Alignment valign)
+	public static Glyph[] Layout(string text, int width, int height, Alignment halign, Alignment valign)
 	{
 		if (text is null || text.Trim().Length == 0)
 		{
@@ -33,21 +33,26 @@ public record struct Glyph(Vector2 Position, Rectangle Source, Texture2D Texture
 		{
 			string cum = "";
 
-			foreach (var match in (IList<Match>)Game1.asianSpacingRegex.Matches(text))
+			foreach (Match match in Game1.asianSpacingRegex.Matches(text))
 			{
 				var s = match.Value;
-				if (SpriteText.getWidthOfString(cum + s) > width)
+				if (s.Equals(Environment.NewLine) || s.Equals("\n"))
+				{
+					lines.Add(cum);
+					cum = "";
+				}
+				else if (SpriteText.getWidthOfString(cum + s) > width && cum is not "")
 				{
 					lines.Add(cum);
 					cum = s;
 				}
 				else
 				{
-					cum += ' ' + s;
+					cum += s;
 				}
 			}
 
-			if (lines.Count is 0 || lines[^1] != cum)
+			if (cum is not "")
 				lines.Add(cum);
 		}
 		else
@@ -57,47 +62,91 @@ public record struct Glyph(Vector2 Position, Rectangle Source, Texture2D Texture
 
 			for (int i = 0; i <= text.Length; i++)
 			{
-				if (i == text.Length || text[i] is ' ' or '^')
+				if (i == text.Length)
 				{
-					if (last < i)
+					if (cum is not "")
+					{
+						if (last != i)
+						{
+							var s = text[last..i];
+							if (SpriteText.getWidthOfString(cum + ' ' + s) > width)
+							{
+								lines.Add(cum);
+								lines.Add(s);
+							}
+							else
+							{
+								lines.Add(cum + ' ' + s);
+							}
+						}
+						else
+						{
+							lines.Add(cum);
+						}
+					}
+
+					break;
+				}
+
+				if (text[i] is ' ' or '\n' or '\r')
+				{
+					if (last < i || text[i] is '\n')
 					{
 						var s = text[last..i];
-						if ((i < text.Length && text[i] is '^') || SpriteText.getWidthOfString(cum + s) > width)
+						var joined =
+							cum is not "" && s is not "" ? cum + ' ' + s :
+							cum is not "" ? cum : s;
+
+						if (text[i] is '\n')
+						{
+							lines.Add(joined);
+							cum = "";
+						}
+						else if (text[i] is '\r')
+						{
+							if (s is not "")
+								cum += s;
+						}
+						else if (SpriteText.getWidthOfString(joined) > width && cum is not "")
 						{
 							lines.Add(cum);
 							cum = s;
 						}
 						else
 						{
-							if (cum.Length is 0)
-								cum = s;
-							else
-								cum += ' ' + s;
+							cum = joined;
 						}
 					}
-
-					if (i == text.Length)
-						lines.Add(cum);
 
 					last = i + 1;
 				}
 			}
 		}
 
-		int c = 0;
 		int lineHeight = (int)(18f * SpriteText.FontPixelZoom);
 		int y = valign switch {
 			Alignment.Start => 0,
-			Alignment.End => -(lineHeight * lines.Count),
-			Alignment.Center => -(lineHeight * lines.Count) / 2,
+			Alignment.End => height - (lineHeight * lines.Count),
+			Alignment.Center => (height / 2) - (lineHeight * lines.Count / 2),
 			_ => throw new ArgumentException("Must be a valid alignment", nameof(valign))
 		};
 
 		int ind = 0;
 		foreach (var line in lines)
 		{
-			LayoutLine(line, y, width, halign, ref ind, glyphs);
-			c += line.Length;
+			float tempzoom = SpriteText.fontPixelZoom;
+			if (SpriteText.forceEnglishFont)
+				SpriteText.fontPixelZoom = 3f;
+
+			try
+			{
+				LayoutLine(line, y, width, halign, ref ind, glyphs);
+			}
+			finally
+			{
+				SpriteText.fontPixelZoom = tempzoom;
+			}
+
 			y += lineHeight;
 		}
 		return glyphs[..ind];
@@ -109,8 +158,8 @@ public record struct Glyph(Vector2 Position, Rectangle Source, Texture2D Texture
 		int x = halign switch
 		{
 			Alignment.Start => 0,
-			Alignment.End => -w,
-			Alignment.Center => -w / 2,
+			Alignment.End => width - w,
+			Alignment.Center => (width / 2) - (w / 2),
 			_ => throw new ArgumentException("Must be a valid alignment", nameof(halign))
 		};
 
@@ -118,7 +167,8 @@ public record struct Glyph(Vector2 Position, Rectangle Source, Texture2D Texture
 		// mostly copied from SpriteText, with some simplification
 		Vector2 pos = new(x, y);
 
-		if (SpriteText.FontPixelZoom < 4f &&
+		if (
+			SpriteText.FontPixelZoom < 4f &&
 			LocalizedContentManager.CurrentLanguageCode != LocalizedContentManager.LanguageCode.ko &&
 			LocalizedContentManager.CurrentLanguageCode != LocalizedContentManager.LanguageCode.zh
 		)
@@ -129,8 +179,6 @@ public record struct Glyph(Vector2 Position, Rectangle Source, Texture2D Texture
 		else if (LocalizedContentManager.CurrentLanguageCode == LocalizedContentManager.LanguageCode.zh)
 			pos.Y += 4;
 
-		int accum = 0;
-
 		for (int i = 0; i < line.Length; i++)
 		{
 			var c = line[i];
@@ -140,11 +188,7 @@ public record struct Glyph(Vector2 Position, Rectangle Source, Texture2D Texture
 				(LocalizedContentManager.CurrentLanguageCode == LocalizedContentManager.LanguageCode.ru && !Game1.options.useAlternateFont)
 			)
 			{
-				float tempzoom = SpriteText.fontPixelZoom;
-				if (SpriteText.forceEnglishFont)
-					SpriteText.fontPixelZoom = 3f;
 
-				accum = 0;
 				bool upper = char.IsUpper(c) || c is 'ß';
 				Vector2 spriteFontOffset = new(0f, -1 + (upper ? (-3) : 0));
 				if (c is 'Ç')
@@ -153,30 +197,28 @@ public record struct Glyph(Vector2 Position, Rectangle Source, Texture2D Texture
 				Rectangle srcRect = SpriteTextSourceRect(c, false);
 				glyphs[ind] = new(pos + spriteFontOffset * SpriteText.FontPixelZoom, srcRect, SpriteText.coloredTexture, SpriteText.FontPixelZoom);
 				if (i < line.Length - 1)
-					pos.X += 8f * SpriteText.FontPixelZoom + accum + SpriteText.getWidthOffsetForChar(line[i + 1]) * SpriteText.FontPixelZoom;
+					pos.X += 8f * SpriteText.FontPixelZoom + SpriteText.getWidthOffsetForChar(line[i + 1]) * SpriteText.FontPixelZoom;
 
-				SpriteText.fontPixelZoom = tempzoom;
 			}
 			else if (SpriteText.characterMap.TryGetValue(c, out var fc))
 			{
 				Rectangle sourcerect = new(fc.X, fc.Y, fc.Width, fc.Height);
 				Texture2D _texture = SpriteText.fontPages[fc.Page];
-				if (SpriteText.positionOfNextSpace(line, i, (int)pos.X, accum) >= x + width - 4)
-				{
-					pos.Y += (SpriteText.FontFile.Common.LineHeight + 2) * SpriteText.FontPixelZoom;
-					accum = 0;
-					pos.X = x;
-				}
 				Vector2 position2 = new(pos.X + fc.XOffset * SpriteText.FontPixelZoom, pos.Y + fc.YOffset * SpriteText.FontPixelZoom);
 
 				glyphs[ind] = new(position2, sourcerect, _texture, SpriteText.FontPixelZoom);
 				pos.X += fc.XAdvance * SpriteText.FontPixelZoom;
+			}
+			else
+			{
+				continue;
 			}
 
 			ind++;
 		}
 	}
 
+	// TODO move to initializer
 	private static readonly Func<char, bool, Rectangle> SpriteTextSourceRect
 		= typeof(SpriteText).GetMethod("getSourceRectForChar", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
 		.CreateDelegate<Func<char, bool, Rectangle>>();

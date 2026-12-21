@@ -38,8 +38,7 @@ internal class VariantProvider : IHomeDesignerAPI.IItemVariantProvider
 
 	public IEnumerable<Item> CreateVariantsFor(Item item)
 	{
-		var id = GetId(item, item.ItemId);
-		var name = GetId(item, item.Name);
+		GetId(item, out var id, out var name);
 
 		foreach (var model in getModels(id, name, Game1.GetSeasonForLocation(Game1.currentLocation)))
 		{
@@ -66,8 +65,7 @@ internal class VariantProvider : IHomeDesignerAPI.IItemVariantProvider
 
 	public bool HasAnyVariants(Item item, string season)
 	{
-		var id = GetId(item, item.ItemId);
-		var name = GetId(item, item.Name);
+		GetId(item, out var id, out var name);
 		return
 				Index.Contains(id) || Index.Contains(name) ||
 				Index.Contains($"{id}_{season}") || Index.Contains($"{name}_{season}");
@@ -81,12 +79,15 @@ internal class VariantProvider : IHomeDesignerAPI.IItemVariantProvider
 		Index = set;
 	}
 
-	private static string GetId(Item item, string n)
+	private static void GetId(Item item, out string id, out string name)
 	{
-		return
-			item is Furniture ? $"Furniture_{n}" :
-			item is StardewValley.Object ? $"Craftable_{n}" :
-			n;
+		string prefix = 
+			item is Furniture ? "Furniture_" :
+			item is StardewValley.Object ? "Craftable_" :
+			"";
+
+		id = prefix + item.ItemId;
+		name = prefix + item.Name;
 	}
 
 	private Item GetVariant(string id, string name, AlternativeTextureModel model, Item furn)
