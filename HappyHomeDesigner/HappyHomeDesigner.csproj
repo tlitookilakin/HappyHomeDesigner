@@ -32,6 +32,10 @@
 		<EmbeddedResource Include="assets/**/*.mgfx" />
 	</ItemGroup>
 
+	<PropertyGroup Condition="'$(Configuration)' != 'Debug'">
+		<IgnoreModFilePatterns>$(IgnoreModFilePatterns),\.mgfx$</IgnoreModFilePatterns>
+	</PropertyGroup>
+
 	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
 		<AssemblyMetadata Include="ProjectPath" Value="$(ProjectDir)" />
 	</ItemGroup>
