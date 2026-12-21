@@ -1,8 +1,6 @@
-﻿using HappyHomeDesigner.Integration;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Objects;
 using System.Collections.Generic;
@@ -16,7 +14,7 @@ namespace HappyHomeDesigner.Menus
 
 		/// <inheritdoc/>
 		public FurnitureEntry(Furniture Item, Season season, string seasonName, ICollection<string> favorites)
-			: base(Item, season, seasonName, favorites, "Furniture_")
+			: base(Item, season, seasonName, favorites)
 		{
 		}
 
@@ -45,10 +43,8 @@ namespace HappyHomeDesigner.Menus
 			if (!HasVariants)
 				return [new FurnitureEntry(Item)];
 
-			List<Furniture> skins = [Item];
-			AlternativeTextures.VariantsOfFurniture(Item, season, skins);
-
-			return skins.Select(f => new FurnitureEntry(f) as VariantEntry<Furniture>).ToList();
+			var variants = ModEntry.api.GetVariants(Item).Select(f => new FurnitureEntry((Furniture)f));
+			return [new FurnitureEntry(Item), .. variants];
 		}
 
 		/// <inheritdoc/>

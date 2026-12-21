@@ -1,4 +1,5 @@
-﻿using System;
+﻿using StardewValley;
+using System;
 using System.Collections.Generic;
 
 namespace HappyHomeDesigner;
@@ -19,6 +20,9 @@ public interface IHomeDesignerAPI
 
 	/// <summary>Call this when a provider's catalogue list changes</summary>
 	public void InvalidateProviderCache();
+
+	/// <summary>Register a mod which provides cosmetic variations for items</summary>
+	public void AddItemVariantProducer(IItemVariantProvider provider);
 
 	/// <summary>The currently enabled sharing service, if any.</summary>
 	public IShareService? CurrentSharingService { get; set; }
@@ -47,5 +51,19 @@ public interface IHomeDesignerAPI
 		/// The string should be a valid json blueprint string.
 		/// </param>
 		public void ShowLoad(bool playSound, Action<string?> onSelected);
+	}
+
+	/// <summary>Provides variations of a given item</summary>
+	public interface IItemVariantProvider
+	{
+		/// <summary>Performs any required setup before catalogue content is processed.</summary>
+		/// <remarks>Called when a menu is created before <see cref="HasAnyVariants(Item)"/> is called.</remarks>
+		public void Setup();
+
+		/// <summary>Determines whether a given item has any variants that this provider can provide.</summary>
+		public bool HasAnyVariants(Item item, string season);
+
+		/// <summary>Creates new variant items from a reference item, if possible, or returns an empty sequence.</summary>
+		public IEnumerable<Item> CreateVariantsFor(Item item);
 	}
 }

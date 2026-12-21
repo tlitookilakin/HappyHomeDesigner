@@ -117,7 +117,7 @@ namespace HappyHomeDesigner.Menus
 			Type = ids;
 			batcher = batch;
 			timer = watch;
-			AlternativeTextures.UpdateIndex();
+			ModEntry.api.SetupVariants();
 
 			Pages.Add(new FurniturePage());
 			Pages.Add(new WallFloorPage());

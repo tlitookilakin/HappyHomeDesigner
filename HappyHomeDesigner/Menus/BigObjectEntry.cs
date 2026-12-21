@@ -1,5 +1,4 @@
-﻿using HappyHomeDesigner.Integration;
-using StardewValley;
+﻿using StardewValley;
 using System.Collections.Generic;
 using System.Linq;
 using SObject = StardewValley.Object;
@@ -13,7 +12,7 @@ namespace HappyHomeDesigner.Menus
 
 		/// <inheritdoc/>
 		public BigObjectEntry(SObject Item, Season season, string seasonName, ICollection<string> favorites) : 
-			base(Item, season, seasonName, favorites, "Craftable_"){}
+			base(Item, season, seasonName, favorites){}
 
 		/// <inheritdoc/>
 		public override SObject GetOne()
@@ -25,10 +24,8 @@ namespace HappyHomeDesigner.Menus
 			if (!HasVariants)
 				return [new BigObjectEntry(Item)];
 
-			List<SObject> skins = [Item];
-			AlternativeTextures.VariantsOfCraftable(Item, season, skins);
-
-			return skins.Select(f => new BigObjectEntry(f) as VariantEntry<SObject>).ToList();
+			var variants = ModEntry.api.GetVariants(Item).Select(f => new BigObjectEntry((SObject)f));
+			return [new BigObjectEntry(Item), .. variants];
 		}
 	}
 }
