@@ -201,7 +201,14 @@ namespace HappyHomeDesigner.Patches
 				if (CreateClone(pot) is not IndoorPot newpot)
 					return false;
 
-				Swap(pot.hoeDirt, newpot.hoeDirt);
+				var oldDirt = pot.hoeDirt.Value;
+				var newDirt = newpot.hoeDirt.Value;
+
+				(oldDirt.crop, newDirt.crop) = (newDirt.crop, oldDirt.crop);
+				newDirt.fertilizer.Value = oldDirt.fertilizer.Value;
+				newDirt.modData.CopyFrom(oldDirt.modData);
+				newDirt.state.Value = oldDirt.state.Value;
+
 				Swap(pot.bush, newpot.bush);
 				result = newpot;
 				return true;
