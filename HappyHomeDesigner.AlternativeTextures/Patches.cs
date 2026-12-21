@@ -233,7 +233,7 @@ internal static class Patches
 		f.modData.TryGetValue("AlternativeTextureOwner", out var owner) &&
 		owner is not "Stardew.Default";
 
-	public static void DrawReplace(SpriteBatch b, Texture2D tex, Vector2 pos, Rectangle? src, Color tint,
+	private static void DrawReplace(SpriteBatch b, Texture2D tex, Vector2 pos, Rectangle? src, Color tint,
 		float ang, Vector2 origin, float scale, SpriteEffects fx, float depth, Furniture f)
 	{
 		// fixes shrunken AT objects
@@ -327,16 +327,16 @@ internal static class Patches
 		return il.InstructionEnumeration();
 	}
 
-	public static Vector2 AdjustBedPosition(bool placed, Vector2 DrawPosition, int x, int y, BedFurniture __instance)
+	private static Vector2 AdjustBedPosition(bool placed, Vector2 DrawPosition, int x, int y, BedFurniture __instance)
 	{
 		if (placed)
 			return DrawPosition;
 		return new(x * 64, y * 64 - (__instance.sourceRect.Height * 4 - __instance.boundingBox.Height));
 	}
 
-	private static bool PreventRandomVariant(SObject __0)
+	private static bool PreventRandomVariant()
 	{
-		return __0 is not Furniture || !api.IsCatalogOpen;
+		return !api.IsCatalogOpen;
 	}
 
 	private static CodeMatch Call(Delegate d)
