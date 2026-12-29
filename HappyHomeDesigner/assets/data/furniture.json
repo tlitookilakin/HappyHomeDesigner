@@ -1,5 +1,5 @@
 ﻿{
-	"/Catalogue": "Happy Home Catalogue/table/2 2/-1/1/230000/-1/[LocalizedText Mods\\@\\Strings:furniture.Catalogue.name]/0/Mods\\@\\Catalogue/true",
-	"/CollectorsCatalogue": "Collector's Catalogue/table/1 3/1 1/1/50000/-1/[LocalizedText Mods\\@\\Strings:furniture.CollectorsCatalogue.name]/0/Mods\\@\\DynamicTexture/true",
-	"/DeluxeCatalogue": "Designer's Dream Catalogue'/table/2 2/2 1/1/300000/-1/[LocalizedText Mods\\@\\Strings:furniture.DeluxeCatalogue.name]/1/Mods\\@\\DynamicTexture/true"
+	"/Catalogue": "Happy Home Catalogue/table/2 2/-1/1/230000/-1/[LocalizedText Mods\\{{ModId}}\\Strings:furniture.Catalogue.name]/0/Mods\\{{ModId}}\\Catalogue/true",
+	"/CollectorsCatalogue": "Collector's Catalogue/table/1 3/1 1/1/50000/-1/[LocalizedText Mods\\{{ModId}}\\Strings:furniture.CollectorsCatalogue.name]/0/Mods\\{{ModId}}\\DynamicTexture/true",
+	"/DeluxeCatalogue": "Designer's Dream Catalogue'/table/2 2/2 1/1/300000/-1/[LocalizedText Mods\\{{ModId}}\\Strings:furniture.DeluxeCatalogue.name]/1/Mods\\{{ModId}}\\DynamicTexture/true"
 }

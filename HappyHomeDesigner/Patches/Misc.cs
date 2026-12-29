@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Reflection.Emit;
 using SObject = StardewValley.Object;
 using Microsoft.Xna.Framework.Graphics;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
@@ -17,9 +18,10 @@ namespace HappyHomeDesigner.Patches
 	{
 		public static bool IsLazyFurnitureContext = false;
 
-		internal static void Apply(HarmonyHelper helper)
+		[ModEvent]
+		internal static void Apply(object _, ModInitEventArgs e)
 		{
-			helper
+			e.Harmony
 				.With<Furniture>("loadDescription").Postfix(EditDescription)
 				.With(nameof(Furniture.IsCloseEnoughToFarmer)).Postfix(SetFreePlace)
 				.With<ParsedItemData>(nameof(ParsedItemData.GetTexture)).Prefix(SpoofTextureIfLazy)
@@ -32,7 +34,7 @@ namespace HappyHomeDesigner.Patches
 				.With<Game1>("drawHUD").Prefix(HideHudElements);
 
 			if (!ModEntry.ANDROID)
-				helper.With<Game1>(nameof(Game1.drawMouseCursor)).Transpiler(DisableHeldItemDraw);
+				e.Harmony.With<Game1>(nameof(Game1.drawMouseCursor)).Transpiler(DisableHeldItemDraw);
 		}
 
 		private static bool SpoofTextureIfLazy(ParsedItemData __instance, ref Texture2D __result)
@@ -81,9 +83,9 @@ namespace HappyHomeDesigner.Patches
 
 			return __instance.ItemId switch
 			{
-				CATALOGUE_ID => ModEntry.i18n.Get("furniture.Catalogue.desc"),
-				COLLECTORS_ID => ModEntry.i18n.Get("furniture.CollectorsCatalogue.desc"),
-				DELUXE_ID => ModEntry.i18n.Get("furniture.DeluxeCatalogue.desc"),
+				CATALOGUE_ID => I18n.Furniture_Catalogue_Desc(),
+				COLLECTORS_ID => I18n.Furniture_CollectorsCatalogue_Desc(),
+				DELUXE_ID => I18n.Furniture_DeluxeCatalogue_Desc(),
 				_ => original
 			};
 		}

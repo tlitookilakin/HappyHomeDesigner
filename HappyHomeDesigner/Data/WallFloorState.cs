@@ -1,49 +1,26 @@
 ﻿using StardewValley;
 using StardewValley.Locations;
-using System;
 
 namespace HappyHomeDesigner.Data
 {
-	public struct WallFloorState : IUndoRedoState<WallFloorState>
+	public record struct WallFloorState(bool IsFloor, string Area, string Which, string Old) : IUndoRedoState<WallFloorState>
 	{
-		public bool isFloor;
-		public string area;
-		public string which;
-		public string old;
-
 		public readonly bool Apply(bool forward)
 		{
-			if (area is null)
+			if (Area is null)
 				return false;
 
-			string what = forward ? which : old;
+			string what = forward ? Which : Old;
 
 			if (what is null || Game1.currentLocation is not DecoratableLocation deco)
 				return false;
 
-			if (isFloor)
-				deco.SetFloor(what, area);
+			if (IsFloor)
+				deco.SetFloor(what, Area);
 			else
-				deco.SetWallpaper(what, area);
+				deco.SetWallpaper(what, Area);
 
 			return true;
 		}
-
-		public override readonly bool Equals(object obj)
-			=> obj is WallFloorState state && Equals(state);
-
-		public readonly bool Equals(WallFloorState other)
-			=> isFloor == other.isFloor &&
-				area == other.area &&
-				which == other.which;
-
-		public override readonly int GetHashCode()
-			=> HashCode.Combine(isFloor, area, which);
-
-		public static bool operator ==(WallFloorState left, WallFloorState right)
-			=> left.Equals(right);
-
-		public static bool operator !=(WallFloorState left, WallFloorState right)
-			=> !(left == right);
 	}
 }

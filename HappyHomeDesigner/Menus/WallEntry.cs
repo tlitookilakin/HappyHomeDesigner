@@ -103,7 +103,7 @@ namespace HappyHomeDesigner.Menus
 
 				where.SetFloor(name, id);
 
-				state = new() { area = id, isFloor = true, old = existing, which = name};
+				state = new() { Area = id, IsFloor = true, Old = existing, Which = name};
 			} else
 			{
 				string id = where.GetWallpaperID(x, y);
@@ -136,7 +136,7 @@ namespace HappyHomeDesigner.Menus
 
 				where.SetWallpaper(name, id);
 
-				state = new() { area = id, isFloor = false, old = existing, which = name };
+				state = new() { Area = id, IsFloor = false, Old = existing, Which = name };
 			}
 
 			if (playSound)
@@ -180,14 +180,14 @@ namespace HappyHomeDesigner.Menus
 			{
 				try
 				{
-					return ModEntry.helper.GameContent.Load<Texture2D>(modData.Texture);
+					return Game1.content.Load<Texture2D>(modData.Texture);
 				}
 				catch (Exception)
 				{
-					return ModEntry.helper.GameContent.Load<Texture2D>("Maps/walls_and_floors");
+					return Game1.content.Load<Texture2D>("Maps/walls_and_floors");
 				}
 			}
-			return ModEntry.helper.GameContent.Load<Texture2D>("Maps/walls_and_floors");
+			return Game1.content.Load<Texture2D>("Maps/walls_and_floors");
 		}
 
 		private static string FindAdjacentWalls(int x, int y, DecoratableLocation where, string originalFloor)

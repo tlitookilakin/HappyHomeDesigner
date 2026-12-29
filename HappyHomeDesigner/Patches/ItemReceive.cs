@@ -1,13 +1,15 @@
 ﻿using HappyHomeDesigner.Framework;
 using StardewValley;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
 	internal class ItemReceive
 	{
-		public static void Apply(HarmonyHelper helper)
+		[ModEvent]
+		public static void Apply(object _, ModInitEventArgs e)
 		{
-			helper
+			e.Harmony
 				.With<Farmer>(nameof(Farmer.GetItemReceiveBehavior)).Postfix(ChangeItemReceiveBehavior)
 				.With(nameof(Farmer.OnItemReceived)).Postfix(ReceiveItem)
 				.With<Item>(nameof(Item.checkForSpecialItemHoldUpMeessage)).Postfix(AddHoldUpMessage);
@@ -36,7 +38,7 @@ namespace HappyHomeDesigner.Patches
 		private static string AddHoldUpMessage(string original, Item __instance)
 		{
 			if (__instance.QualifiedItemId is "(O)" + CARD_ID)
-				return ModEntry.i18n.Get("item.card.receive");
+				return I18n.Item_Card_Receive();
 			return original;
 		}
 

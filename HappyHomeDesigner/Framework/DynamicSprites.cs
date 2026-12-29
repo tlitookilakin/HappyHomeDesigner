@@ -3,51 +3,34 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
-using StardewValley.Extensions;
+using StarModGen.Lib;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 
 namespace HappyHomeDesigner.Framework;
 
-internal class DynamicSprites
+internal partial class DynamicSprites
 {
 	private static RenderTarget2D? buffer = null;
 	private static int lastTick = 0;
 	private static SpriteBatch sb;
-	private static Effect architectFX;
-	private static Effect designerFX;
-	private static Effect blueprintFX;
 
-	private const string ARCHITECT_PATH = "assets/fx/architect.mgfx";
-	private const string DESIGNER_PATH = "assets/fx/designer.mgfx";
-	private const string BLUEPRINT_PATH = "assets/fx/blueprint.mgfx";
+	[Asset("/FX/Architect", "assets/fx/architect.mgfx")]
+	private static partial Effect ArchitectFX { get; }
 
-	public static void Initialize(IModHelper helper)
+	[Asset("/FX/Designer", "assets/fx/designer.mgfx")]
+	private static partial Effect DesignerFX { get; }
+
+	[Asset("/FX/Blueprint", "assets/fx/blueprint.mgfx")]
+	private static partial Effect BlueprintFX { get; }
+
+	[ModEvent]
+	public static void Initialize(object _, ModInitEventArgs e)
 	{
-		var cache = helper.Reflection.GetProperty<Dictionary<string, object>>(Game1.content, "LoadedAssets");
+		var cache = e.Helper.Reflection.GetProperty<Dictionary<string, object>>(Game1.content, "LoadedAssets");
 		buffer = new(Game1.graphics.GraphicsDevice, 64, 64);
-		helper.Events.Display.Rendering += Render;
-		helper.Events.Content.LocaleChanged += (s, e) => SetBuffer(cache);
+		e.Helper.Events.Content.LocaleChanged += (s, e) => SetBuffer(cache);
 		SetBuffer(cache);
-
-		architectFX = AssetManager.LoadEffect(ARCHITECT_PATH);
-		designerFX = AssetManager.LoadEffect(DESIGNER_PATH);
-		blueprintFX = AssetManager.LoadEffect(BLUEPRINT_PATH);
-
-		SetStaticUniforms();
-
-		#if DEBUG
-		HotReload.FileUpdated += ReloadShaders;
-		HotReload.SourceFileChanged += CompileShaders;
-		#endif
-	}
-
-	private static void SetStaticUniforms()
-	{
-		blueprintFX?.Parameters["ColorA"]?.SetValue(Color.RoyalBlue.ToVector4());
-		blueprintFX?.Parameters["ColorB"]?.SetValue(Color.Turquoise.ToVector4());
 	}
 
 	private static void SetBuffer(IReflectedProperty<Dictionary<string, object>> field)
@@ -55,7 +38,8 @@ internal class DynamicSprites
 		field.GetValue()[DYNAMIC_PATH] = buffer;
 	}
 
-	private static void Render(object sender, RenderingEventArgs e)
+	[ModEvent]
+	internal static void Render(object sender, RenderingEventArgs e)
 	{
 		if (buffer == null || !Context.IsWorldReady || Game1.ticks == lastTick || Game1.game1.takingMapScreenshot)
 			return;
@@ -92,13 +76,16 @@ internal class DynamicSprites
 	private static void DrawBlueprint(Point position)
 	{
 		var dest = new Rectangle(position, new(16, 16));
-		blueprintFX?.Parameters["Time"]?.SetValue((float)Game1.ticks);
+
+		BlueprintFX.Parameters["ColorA"]?.SetValue(Color.RoyalBlue.ToVector4());
+		BlueprintFX.Parameters["ColorB"]?.SetValue(Color.Turquoise.ToVector4());
+		BlueprintFX.Parameters["Time"]?.SetValue((float)Game1.ticks);
 
 		sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
 		sb.Draw(AssetManager.ItemTexture, dest, new Rectangle(0, 80, 16, 16), Color.White);
 		sb.End();
 
-		sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, effect: blueprintFX);
+		sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, effect: BlueprintFX);
 		sb.Draw(AssetManager.ItemTexture, dest, new Rectangle(16, 80, 16, 16), Color.White);
 		sb.End();
 	}
@@ -106,13 +93,13 @@ internal class DynamicSprites
 	private static void DrawDesigners(Point position)
 	{
 		var dest = new Rectangle(position, new(32, 32));
-		designerFX?.Parameters["Time"]?.SetValue((float)Game1.ticks);
+		DesignerFX.Parameters["Time"]?.SetValue((float)Game1.ticks);
 
 		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp);
 		sb.Draw(AssetManager.ItemTexture, dest, new(0, 48, 32, 32), Color.White);
 		sb.End();
 
-		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, effect: designerFX);
+		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, effect: DesignerFX);
 		sb.Draw(AssetManager.ItemTexture, dest, new(32, 48, 32, 32), Color.White);
 		sb.End();
 	}
@@ -120,50 +107,14 @@ internal class DynamicSprites
 	private static void DrawArchitects(Point position)
 	{
 		var dest = new Rectangle(position, new(16, 16));
-		architectFX?.Parameters["Time"]?.SetValue((float)Game1.ticks);
+		ArchitectFX.Parameters["Time"]?.SetValue((float)Game1.ticks);
 
 		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp);
 		sb.Draw(AssetManager.ItemTexture, dest, new(16, 32, 16, 16), Color.White);
 		sb.End();
 
-		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, effect: architectFX);
+		sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, effect: ArchitectFX);
 		sb.Draw(AssetManager.ItemTexture, dest, new(32, 32, 16, 16), Color.White);
 		sb.End();
 	}
-
-	#if DEBUG
-	private static void CompileShaders(string path)
-	{
-		if (!Path.GetExtension(path).EqualsIgnoreCase(".fx"))
-			return;
-
-		var full = Path.Join(HotReload.SourceFolder, path);
-		Process.Start("mgfxc", $"{full} {Path.ChangeExtension(full, ".mgfx")} /Profile:OpenGL");
-	}
-
-	private static void ReloadShaders(string path)
-	{
-		if (!Path.GetExtension(path).EqualsIgnoreCase(".mgfx"))
-			return;
-
-		switch (path.Replace('\\', '/'))
-		{
-			case ARCHITECT_PATH:
-				architectFX = AssetManager.LoadEffect(ARCHITECT_PATH);
-				break;
-
-			case DESIGNER_PATH:
-				designerFX = AssetManager.LoadEffect(DESIGNER_PATH);
-				break;
-
-			case BLUEPRINT_PATH:
-				blueprintFX = AssetManager.LoadEffect(BLUEPRINT_PATH);
-				break;
-
-			default: return;
-		}
-
-		SetStaticUniforms();
-	}
-	#endif
 }

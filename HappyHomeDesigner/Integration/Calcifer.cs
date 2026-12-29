@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Integration
 {
@@ -17,16 +18,21 @@ namespace HappyHomeDesigner.Integration
 
 		private static IAssetName ActionsName;
 		private static Func<object> LoadData;
+		private static IModHelper helper = null!;
+		private static API api = null!;
 
-		internal static void Init(IModHelper helper)
+		[ModEvent]
+		internal static void Init(object _, ModInitEventArgs e)
 		{
-			// already initialized
-			if (Active)
-				return;
+			helper = e.Helper;
+			api = e.Api;
+		}
 
+		[ModEvent]
+		internal static void Launch(object _, GameLaunchedEventArgs e)
+		{
 			Active = helper.ModRegistry.TryGetMod(CALCIFER_ID, out var mod);
 
-			// mod not loaded
 			if (!Active)
 				return;
 
@@ -45,15 +51,13 @@ namespace HappyHomeDesigner.Integration
 				.MakeGenericMethod(type)
 				.CreateDelegate<Func<object>>(helper.GameContent);
 
-			ModEntry.api.AddCatalogueProvider(new Calcifer());
+			api.AddCatalogueProvider(new Calcifer());
 		}
 
 		private static void Invalidated(object sender, AssetsInvalidatedEventArgs e)
 		{
 			if (e.Equals(ActionsName))
-			{
-				ModEntry.api.InvalidateProviderCache();
-			}
+				api.InvalidateProviderCache();
 		}
 
 		public IEnumerable<KeyValuePair<string, string>> GetCatalogues()

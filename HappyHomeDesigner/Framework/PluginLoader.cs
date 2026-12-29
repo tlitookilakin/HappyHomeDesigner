@@ -1,6 +1,7 @@
 ﻿using HappyHomeDesigner.Integration;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
+using StarModGen.Lib;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -16,17 +17,18 @@ namespace HappyHomeDesigner.Framework
 		];
 		private static readonly List<PluginEntry> plugins = [];
 
-		internal static void Init(IModHelper helper)
+		[ModEvent]
+		internal static void Init(object _, ModInitEventArgs e)
 		{
 			foreach (var name in pluginNames)
 			{
-				if (!helper.ModRegistry.IsLoaded(name.Key))
+				if (!e.Helper.ModRegistry.IsLoaded(name.Key))
 					continue;
 
 				string? err = null;
 				try
 				{
-					err = LoadPlugin(name.Value, helper);
+					err = LoadPlugin(name.Value, e.Helper);
 				}
 				catch (Exception ex)
 				{
@@ -45,12 +47,11 @@ namespace HappyHomeDesigner.Framework
 			}
 
 			foreach (var plugin in plugins)
-				plugin.Init(helper, ModEntry.api);
-
-			helper.Events.GameLoop.GameLaunched += GameLaunched;
+				plugin.Init(e.Helper, e.Api);
 		}
 
-		private static void GameLaunched(object sender, GameLaunchedEventArgs e)
+		[ModEvent]
+		internal static void GameLaunched(object sender, GameLaunchedEventArgs e)
 		{
 			foreach (var plugin in plugins)
 				plugin.GameLaunched();

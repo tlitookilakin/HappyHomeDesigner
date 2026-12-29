@@ -1,27 +1,29 @@
 ﻿using HappyHomeDesigner.Framework;
 using HappyHomeDesigner.Menus;
 using static HappyHomeDesigner.Framework.ModUtilities;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
 	internal static class Compat
 	{
-		public static void Apply(HarmonyHelper harmony)
+		[ModEvent]
+		public static void Apply(object _, ModInitEventArgs e)
 		{
-			if (ModEntry.helper.ModRegistry.TryGetMod("Zexu2K.MagicStardew.C", out var mod) && mod.Manifest.TryGetType("MagicStardew.ManaBar", out var t))
-				harmony.With(t, "OnRenderedHud").Prefix(SkipIfHidden);
+			if (e.Helper.ModRegistry.TryGetMod("Zexu2K.MagicStardew.C", out var mod) && mod.Manifest.TryGetType("MagicStardew.ManaBar", out var t))
+				e.Harmony.With(t, "OnRenderedHud").Prefix(SkipIfHidden);
 
-			if (ModEntry.helper.ModRegistry.TryGetMod("moonslime.ManaBarAPI", out mod) && mod.Manifest.TryGetType("WizardryManaBar.Core.Events", out t))
-				harmony.With(t, "OnRenderedHud").Prefix(SkipIfHidden);
+			if (e.Helper.ModRegistry.TryGetMod("moonslime.ManaBarAPI", out mod) && mod.Manifest.TryGetType("WizardryManaBar.Core.Events", out t))
+				e.Harmony.With(t, "OnRenderedHud").Prefix(SkipIfHidden);
 
-			if (ModEntry.helper.ModRegistry.TryGetMod("lucaskfreitas.ImmersiveScarecrows", out mod))
+			if (e.Helper.ModRegistry.TryGetMod("lucaskfreitas.ImmersiveScarecrows", out mod))
 			{
 				if(mod.Manifest.TryGetType(
 					"ImmersiveScarecrows.ModEntry+Utility_playerCanPlaceItemHere_Patch",
 					out t
 				))
 				{
-					harmony.With(t, "Prefix").Postfix(ModifyScarecrowCheck);
+					e.Harmony.With(t, "Prefix").Postfix(ModifyScarecrowCheck);
 				}
 			}
 		}

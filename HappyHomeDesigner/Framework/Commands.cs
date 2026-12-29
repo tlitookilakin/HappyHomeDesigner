@@ -1,5 +1,5 @@
-﻿using StardewModdingAPI;
-using StardewValley;
+﻿using StardewValley;
+using StarModGen.Lib;
 using System.Linq;
 using System.Text;
 
@@ -7,9 +7,10 @@ namespace HappyHomeDesigner.Framework
 {
 	internal static class Commands
 	{
-		public static void BindAll(IModHelper helper)
+		[ModEvent]
+		public static void Init(object _, ModInitEventArgs e)
 		{
-			helper.ConsoleCommands.Add(
+			e.Helper.ConsoleCommands.Add(
 				"hhd_export_layout_property", 
 				"Exports the current farmhouse furniture layout to the clipboard for use with the FarmHouseFurniture map property." +
 				"Also prints the current wallpaper and flooring.",

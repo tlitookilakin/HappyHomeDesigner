@@ -118,7 +118,7 @@ namespace HappyHomeDesigner.Widgets
 				if (iconOpacity is not 0f)
 				{
 					iconOpacity = MathF.Max(0f, iconOpacity - .07f);
-					if (ModEntry.config.ExpandSearch)
+					if (Config.ExpandSearch)
 						Width = (int)Utility.Lerp(SmallWidth, FullWidth, 1f - iconOpacity);
 				}
 			}
@@ -127,7 +127,7 @@ namespace HappyHomeDesigner.Widgets
 				if (iconOpacity is not 1f)
 				{
 					iconOpacity = MathF.Min(1f, iconOpacity += .07f);
-					if (ModEntry.config.ExpandSearch)
+					if (Config.ExpandSearch)
 						Width = (int)Utility.Lerp(SmallWidth, FullWidth, 1f - iconOpacity);
 				}
 			}

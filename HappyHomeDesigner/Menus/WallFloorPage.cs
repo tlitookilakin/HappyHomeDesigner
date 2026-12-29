@@ -200,7 +200,7 @@ namespace HappyHomeDesigner.Menus
 			{
 				var item = ActivePanel.VisibleItems.Items[index] as WallEntry;
 
-				if (ModEntry.config.FavoriteModifier.IsDown())
+				if (Config.FavoriteModifier.IsDown())
 				{
 					var Favorites = (current_filter & 1) is not 0 ? favoriteFloors : favoriteWalls;
 
@@ -215,7 +215,7 @@ namespace HappyHomeDesigner.Menus
 					return;
 				}
 
-				if (!ModEntry.config.GiveModifier.IsDown() && item.TryApply(playSound, out var undoState))
+				if (!Config.GiveModifier.IsDown() && item.TryApply(playSound, out var undoState))
 					undoRedo.Push(undoState);
 
 				else if (Game1.player.addItemToInventoryBool(item.GetOne()) && playSound)

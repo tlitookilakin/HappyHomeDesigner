@@ -2,14 +2,16 @@
 using HappyHomeDesigner.Widgets;
 using Microsoft.Xna.Framework.Input;
 using StardewValley;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
     internal class SearchFocusFix
 	{
-		public static void Apply(HarmonyHelper helper)
+		[ModEvent]
+		public static void Apply(object _, ModInitEventArgs e)
 		{
-			helper
+			e.Harmony
 				.WithProperty<Game1>(nameof(Game1.IsChatting), true).Postfix(IsActive)
 				.With("UpdateChatBox").Prefix(SkipChat);
 		}

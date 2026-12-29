@@ -5,6 +5,7 @@ using StardewValley.Menus;
 using System;
 using System.Collections.Generic;
 using System.Reflection.Emit;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
@@ -15,9 +16,10 @@ namespace HappyHomeDesigner.Patches
 			("(F)" + CATALOGUE_ID, "(F)" + COLLECTORS_ID, "(F)" + DELUXE_ID)
 		];
 
-		public static void Apply(HarmonyHelper helper)
+		[ModEvent]
+		public static void Apply(object _, ModInitEventArgs e)
 		{
-			helper.With<InventoryMenu>(nameof(InventoryMenu.rightClick)).Transpiler(InsertCombineCheck);
+			e.Harmony.With<InventoryMenu>(nameof(InventoryMenu.rightClick)).Transpiler(InsertCombineCheck);
 		}
 
 		private static IEnumerable<CodeInstruction> InsertCombineCheck(IEnumerable<CodeInstruction> source, ILGenerator gen)

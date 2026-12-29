@@ -2,6 +2,7 @@
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Mods;
+using StarModGen.Lib;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,13 +14,8 @@ namespace HappyHomeDesigner.Framework
 		private static readonly string[] RareCatalogueIDs = 
 			["(F)JunimoCatalogue", "(F)WizardCatalogue", "(F)TrashCatalogue", "(F)JojaCatalogue", "(F)RetroCatalogue"];
 
-		public static void Init(IModHelper helper)
-		{
-			helper.Events.Player.InventoryChanged += InventoryChanged;
-			helper.Events.GameLoop.SaveLoaded += SaveLoaded;
-		}
-
-		private static void SaveLoaded(object sender, SaveLoadedEventArgs e)
+		[ModEvent]
+		internal static void SaveLoaded(object sender, SaveLoadedEventArgs e)
 		{
 			// already unlocked, skip checks
 			if (Game1.MasterPlayer.hasOrWillReceiveMail(CARD_MAIL))
@@ -54,7 +50,8 @@ namespace HappyHomeDesigner.Framework
 				Game1.addMailForTomorrow(CARD_MAIL, false, true);
 		}
 
-		private static void InventoryChanged(object sender, InventoryChangedEventArgs ev)
+		[ModEvent]
+		internal static void InventoryChanged(object sender, InventoryChangedEventArgs ev)
 		{
 			if (Game1.MasterPlayer.hasOrWillReceiveMail(CARD_MAIL))
 			{

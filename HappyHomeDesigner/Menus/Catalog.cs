@@ -5,9 +5,11 @@ using HappyHomeDesigner.Widgets;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
+using StardewModdingAPI.Events;
 using StardewModdingAPI.Utilities;
 using StardewValley;
 using StardewValley.Menus;
+using StarModGen.Lib;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,6 +23,26 @@ namespace HappyHomeDesigner.Menus
 		internal static Texture2D MenuTexture => AssetManager.MenuTexture;
 		private static bool WasJustHovered = false;
 		private static readonly PerScreen<Catalog> LastMenu = new();
+		private static API api;
+
+		[ModEvent]
+		internal static void Init(object _, ModInitEventArgs e)
+		{
+			api = e.Api;
+		}
+
+		[ModEvent]
+		internal static void OnReturnToTitle(object sender, ReturnedToTitleEventArgs e)
+		{
+			ActiveMenu.Value?.exitThisMenuNoSound();
+		}
+
+		[ModEvent]
+		internal static void OnWarp(object sender, WarpedEventArgs e)
+		{
+			if (ActiveMenu.Value is Catalog catalog)
+				catalog.CloseAndDestroy();
+		}
 
 		/// <summary>Removes the cached catalog menu.</summary>
 		internal static void EmptyMenuCache(bool all = false)
@@ -47,7 +69,7 @@ namespace HappyHomeDesigner.Menus
 				Game1.onScreenMenus.Insert(0, last);
 				ActiveMenu.Value = last;
 				Game1.playSound("bigSelect");
-				Game1.isTimePaused = ModEntry.config.PauseTime;
+				Game1.isTimePaused = Config.PauseTime;
 				return;
 			}
 
@@ -57,7 +79,7 @@ namespace HappyHomeDesigner.Menus
 			Game1.onScreenMenus.Insert(0, menu);
 			ActiveMenu.Value = menu;
 			LastMenu.Value = menu;
-			Game1.isTimePaused = ModEntry.config.PauseTime;
+			Game1.isTimePaused = Config.PauseTime;
 		}
 
 		/// <returns>True if any menu is active on any screen, otherwise false</returns>
@@ -80,7 +102,7 @@ namespace HappyHomeDesigner.Menus
 			if (ActiveMenu.Value is Catalog cat)
 				return cat.TryApplyButtonImpl(button, IsPressed);
 
-			if (ModEntry.config.OpenMenu.JustPressed())
+			if (Config.OpenMenu.JustPressed())
 			{
 				ShowCatalog(ModUtilities.GetCollectorShops("Furniture Catalogue", "Catalogue"));
 				return true;
@@ -106,18 +128,20 @@ namespace HappyHomeDesigner.Menus
 		private int totalItems;
 		private int panelWidth;
 
+		internal static API Api => api;
+
 		public ICollection<string> KnownIds
 				=> Pages[tab].KnownIDs;
 
 		private Catalog(ICollection<string> ids, ShopBatcher batch, Stopwatch watch, bool playSound = true)
 		{
-			ModEntry.config.Changed += HandleConfigChange;
-			panelWidth = ModEntry.config.MenuWidth;
+			Config.Changed += HandleConfigChange;
+			panelWidth = Config.MenuWidth;
 
 			Type = ids;
 			batcher = batch;
 			timer = watch;
-			ModEntry.api.SetupVariants();
+			api.SetupVariants();
 
 			Pages.Add(new FurniturePage());
 			Pages.Add(new WallFloorPage());
@@ -130,7 +154,7 @@ namespace HappyHomeDesigner.Menus
 			CloseButton = new(new(0, 0, 48, 48), Game1.mouseCursors, new(337, 494, 12, 12), 3f, false);
 			ToggleButton = new(new(0, 0, 48, 48), Game1.mouseCursors, new(352, 494, 12, 12), 3f, false);
 
-			if (IGMCM.Installed && ModEntry.config.GMCMButton)
+			if (Config.CanShowConfigButton())
 				SettingsButton = new(new(0, 0, 36, 36), MenuTexture, new(48, 97, 12, 12), 3f, true);
 
 			CNPButton = CustomNPCPaintings.GetButton();
@@ -160,15 +184,12 @@ namespace HappyHomeDesigner.Menus
 			}
 		}
 
-		private void HandleConfigChange(Config cfg)
+		private void HandleConfigChange(Configuration cfg)
 		{
-			if (IGMCM.Installed)
-			{
-				if (cfg.GMCMButton)
-					SettingsButton ??= new(new(0, 0, 36, 36), MenuTexture, new(48, 97, 12, 12), 3f, true);
-				else
-					SettingsButton = null;
-			}
+			if (cfg.CanShowConfigButton())
+				SettingsButton ??= new(new(0, 0, 36, 36), MenuTexture, new(48, 97, 12, 12), 3f, true);
+			else
+				SettingsButton = null;
 
 			panelWidth = cfg.MenuWidth;
 			Resize(Game1.uiViewport.ToRect());
@@ -193,9 +214,7 @@ namespace HappyHomeDesigner.Menus
 					page.FinalizeItems();
 
 				timer.Stop();
-				LogInfo(
-					ModEntry.i18n.Get("logging.totalTime", new {count = totalItems, time = timer.Elapsed.FormatReadable()})
-				);
+				LogInfo(I18n.Logging_TotalTime(totalItems, timer.Elapsed.FormatReadable()));
 				batcher = null;
 			}
 
@@ -339,7 +358,7 @@ namespace HappyHomeDesigner.Menus
 
 			if (SettingsButton is not null && SettingsButton.containsPoint(x, y))
 			{
-				IGMCM.OpenMenu();
+				Config.ShowConfig();
 				if (playSound)
 					Game1.playSound("bigSelect");
 
@@ -456,7 +475,7 @@ namespace HappyHomeDesigner.Menus
 
 		private bool TryApplyButtonImpl(SButton button, bool IsPressed)
 		{
-			if (ModEntry.config.ToggleShortcut.JustPressed())
+			if (Config.ToggleShortcut.JustPressed())
 			{
 				Toggle(true);
 				return true;
@@ -465,28 +484,28 @@ namespace HappyHomeDesigner.Menus
 			if (!Toggled)
 				return false;
 
-			if (ModEntry.config.QuickDelete.JustPressed())
+			if (Config.QuickDelete.JustPressed())
 			{
 				Pages[tab].DeleteActiveItem(true);
 				return true;
 			}
 
-			if (ModEntry.config.AllowOverlap)
+			if (Config.AllowOverlap)
 			{
-				if (ModEntry.config.MoveBack.JustPressed())
+				if (Config.MoveBack.JustPressed())
 				{
 					RearrangeFurniture(false);
 					return true;
 				}
 
-				if (ModEntry.config.MoveFront.JustPressed())
+				if (Config.MoveFront.JustPressed())
 				{
 					RearrangeFurniture(true);
 					return true;
 				}
 			}
 
-			if (ModEntry.config.CloseWithKey && Game1.activeClickableMenu is null && IsPressed)
+			if (Config.CloseWithKey && Game1.activeClickableMenu is null && IsPressed)
 			{
 				var binds = Game1.options.menuButton;
 				for (int i = 0; i < binds.Length; i++)

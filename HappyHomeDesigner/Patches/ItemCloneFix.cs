@@ -3,6 +3,7 @@ using HappyHomeDesigner.Menus;
 using HarmonyLib;
 using StardewValley;
 using StardewValley.Objects;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
@@ -11,9 +12,10 @@ namespace HappyHomeDesigner.Patches
 		public static bool suppress_reduce = false;
 		private static Furniture heldGhostItem = null;
 
-		public static void Apply(HarmonyHelper helper)
+		[ModEvent]
+		public static void Apply(object _, ModInitEventArgs e)
 		{
-			helper
+			e.Harmony
 				.With<Farmer>(nameof(Farmer.removeItemFromInventory)).Prefix(RemoveTempItem)
 				.With(nameof(Farmer.reduceActiveItemByOne)).Prefix(CheckReduceItem)
 				.WithProperty(nameof(Farmer.ActiveObject), false).Prefix(ReplaceGhostItem)
@@ -40,7 +42,7 @@ namespace HappyHomeDesigner.Patches
 
 		private static bool RemoveTempItem(Farmer __instance, Item which)
 		{
-			if (Catalog.ActiveMenu.Value is Catalog catalog && ModEntry.config.GiveModifier.IsDown() && !Freeplace.IsFreePlacing())
+			if (Catalog.ActiveMenu.Value is Catalog catalog && Config.GiveModifier.IsDown() && !Freeplace.IsFreePlacing())
 			{
 				if (__instance.TemporaryItem == which)
 					__instance.TemporaryItem = which.getOne();
@@ -73,7 +75,7 @@ namespace HappyHomeDesigner.Patches
 				{
 					if (
 						Catalog.ActiveMenu.Value is Catalog catalog &&
-						ModEntry.config.GiveModifier.IsDown() && !Freeplace.IsFreePlacing() &&
+						Config.GiveModifier.IsDown() && !Freeplace.IsFreePlacing() &&
 						catalog.KnownIds.Contains(__instance.TemporaryItem.QualifiedItemId)
 					)
 					{

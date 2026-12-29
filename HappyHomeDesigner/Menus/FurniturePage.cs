@@ -36,7 +36,7 @@ namespace HappyHomeDesigner.Menus
 		/// <inheritdoc/>
 		public override void Init()
 		{
-			if (ModEntry.config.ExtendedCategories)
+			if (Config.ExtendedCategories)
 			{
 				Map = ExtendedTabMap;
 				defaultSlot = DEFAULT_EXTENDED;

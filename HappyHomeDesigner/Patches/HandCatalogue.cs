@@ -6,6 +6,7 @@ using StardewValley;
 using StardewValley.Objects;
 using System;
 using System.Runtime.CompilerServices;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
@@ -16,10 +17,13 @@ namespace HappyHomeDesigner.Patches
 		private const float PIXEL_DEPTH = 1f / 10_000f;
 		private const float DISCRIMINATOR = PIXEL_DEPTH / 10f;
 		private static readonly ConditionalWeakTable<Item, FrameData> frameData = new();
+		private static API api;
 
-		public static void Apply(HarmonyHelper helper)
+		[ModEvent]
+		public static void Apply(object _, ModInitEventArgs e)
 		{
-			helper
+			api = e.Api;
+			e.Harmony
 				.With<Tool>(nameof(Tool.DoFunction)).Postfix(OpenIfCatalogue)
 				.With<Furniture>(nameof(Furniture.draw)).Postfix(DrawPatch);
 		}
@@ -51,7 +55,7 @@ namespace HappyHomeDesigner.Patches
 
 			if (__instance.QualifiedItemId == "(T)" + BLUEPRINT_ID)
 			{
-				Game1.activeClickableMenu = new BlueprintMenu(Game1.currentLocation);
+				Game1.activeClickableMenu = new BlueprintMenu(Game1.currentLocation, api);
 				return;
 			}
 		}
@@ -106,7 +110,7 @@ namespace HappyHomeDesigner.Patches
 				if (frame < 0)
 					frame = 0;
 
-				else if (ModEntry.config.ReduceMotion && frame > pause)
+				else if (Config.ReduceMotion && frame > pause)
 					frame = pause;
 
 				else if (frame > endLoop)

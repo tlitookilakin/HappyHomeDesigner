@@ -53,7 +53,7 @@ namespace HappyHomeDesigner.Menus
 		{
 			this.Item = Item;
 			this.season = season;
-			HasVariants = ModEntry.api.HasVariant(Item, seasonName);
+			HasVariants = Catalog.Api.HasVariant(Item, seasonName);
 			Favorited = favorites.Remove(ToString());
 		}
 

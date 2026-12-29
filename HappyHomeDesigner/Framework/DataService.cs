@@ -1,6 +1,7 @@
 ﻿using HappyHomeDesigner.Data;
 using StardewModdingAPI;
 using StardewValley;
+using StarModGen.Lib;
 using System;
 using System.Collections.Generic;
 
@@ -10,12 +11,20 @@ namespace HappyHomeDesigner.Framework
 	{
 		public const string PATH = MOD_ID + "_Layouts";
 
+		private static IDataHelper Data = null!;
+
+		[ModEvent]
+		public static void Init(object _, ModInitEventArgs e)
+		{
+			Data = e.Helper.Data;
+		}
+
 		public static List<RoomLayoutData> GetLayoutsFor(GameLocation where)
 		{
 			List<RoomLayoutData> entries = null;
 			try
 			{
-				entries = ModEntry.helper.Data.ReadGlobalData<List<RoomLayoutData>>($"{PATH}_{where.Name.SanitizeFilename()}");
+				entries = Data.ReadGlobalData<List<RoomLayoutData>>($"{PATH}_{where.Name.SanitizeFilename()}");
 			}
 			catch (Exception e)
 			{
@@ -28,7 +37,7 @@ namespace HappyHomeDesigner.Framework
 		{
 			try
 			{
-				ModEntry.helper.Data.WriteGlobalData($"{PATH}_{where.Name.SanitizeFilename()}", data);
+				Data.WriteGlobalData($"{PATH}_{where.Name.SanitizeFilename()}", data);
 			}
 			catch(Exception e)
 			{
@@ -42,7 +51,7 @@ namespace HappyHomeDesigner.Framework
 			string altKey = key.Replace('/', '_');
 
 			if (!Context.IsSplitScreen || who.IsMainPlayer)
-				favs = ModEntry.helper.Data.ReadGlobalData<IEnumerable<string>>(altKey);
+				favs = Data.ReadGlobalData<IEnumerable<string>>(altKey);
 
 			if (favs is null)
 			{
@@ -61,7 +70,7 @@ namespace HappyHomeDesigner.Framework
 
 			if (!Context.IsSplitScreen || who.IsMainPlayer)
 			{
-				ModEntry.helper.Data.WriteGlobalData(altKey, favorites);
+				Data.WriteGlobalData(altKey, favorites);
 				who.modData.Remove(key);
 				return;
 			}

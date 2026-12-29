@@ -10,6 +10,7 @@ using StardewValley.GameData.Shops;
 using StardewValley.Internal;
 using StardewValley.ItemTypeDefinitions;
 using StardewValley.Objects;
+using StarModGen.Lib;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,20 +32,19 @@ namespace HappyHomeDesigner.Framework
 
 		private readonly IEnumerator<IEnumerable<KeyValuePair<string, ItemQueryResult>>> batch;
 
-		private static void Init()
+		[ModEvent]
+		internal static void Init(object _, ModInitEventArgs e)
 		{
-			if (inited) return;
+			if (inited)
+				return;
 
 			inited = true;
-			FurnitureName = ModEntry.helper.GameContent.ParseAssetName("Data/Furniture");
+			FurnitureName = e.Helper.GameContent.ParseAssetName("Data/Furniture");
 			furnitureDef = ItemRegistry.RequireTypeDefinition("(F)");
-			ModEntry.helper.Events.Content.AssetsInvalidated += ContentInvalidated;
 		}
 
 		public ShopBatcher(params IEnumerable<string> ShopsToUse)
 		{
-			Init();
-
 			LogTrace($"Opening catalogue with the following shops: {string.Join(", ", ShopsToUse)}");
 
 			shopsToUse = ShopsToUse;
@@ -223,7 +223,8 @@ namespace HappyHomeDesigner.Framework
 				.Select(f => new ItemQueryResult(f));
 		}
 
-		private static void ContentInvalidated(object sender, AssetsInvalidatedEventArgs e)
+		[ModEvent]
+		internal static void ContentInvalidated(object sender, AssetsInvalidatedEventArgs e)
 		{
 			if (e.NamesWithoutLocale.Any(name => name.Equals(FurnitureName)))
 				furnitureCache.Clear();

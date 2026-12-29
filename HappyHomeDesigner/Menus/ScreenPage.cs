@@ -45,7 +45,7 @@ namespace HappyHomeDesigner.Menus
 		protected static void LogLoaded(string name, int count, int removed)
 		{
 			LogInfo(
-				ModEntry.i18n.Get("logging.pageloaded", new {name = ModEntry.i18n.Get("logging.itemType." + name), count, removed})
+				I18n.Logging_Pageloaded(count, I18n.GetByKey("logging.itemType." + name), removed)
 			);
 		}
 
@@ -66,7 +66,7 @@ namespace HappyHomeDesigner.Menus
 		/// <summary>Draw the magnifier preview for an item</summary>
 		protected static void DrawMagnified(SpriteBatch b, Item hovered)
 		{
-			float scale = ModEntry.config.MagnifyScale;
+			float scale = Config.MagnifyScale;
 			int boxSize = (int)(64f * scale);
 			int itemOffset = (int)(32f * (scale - 1f));
 			const int BORDER = 16;

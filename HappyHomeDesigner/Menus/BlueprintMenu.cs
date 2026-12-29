@@ -64,36 +64,36 @@ namespace HappyHomeDesigner.Menus
 		private const int LEFT = 32;
 		private const int MARGIN = 32;
 
-		public BlueprintMenu(GameLocation location) : base()
+		public BlueprintMenu(GameLocation location, API api) : base()
 		{
 			this.location = location;
 			layouts = DataService.GetLayoutsFor(location);
 			visibleLayouts = new(layouts, ..);
 			initializeUpperRightCloseButton();
 
-			NameBox = new BlankTextBox(null, Game1.smallFont, Game1.textColor) { TitleText = ModEntry.i18n.Get("ui.blueprint.name") };
-			AddButton = new("add", new(150, 0, 56, 64), null, ModEntry.i18n.Get("ui.blueprint.add"), uiTexture, new(17, 80, 14, 17), 4f, false);
+			NameBox = new BlankTextBox(null, Game1.smallFont, Game1.textColor) { TitleText = I18n.Ui_Blueprint_Name() };
+			AddButton = new("add", new(150, 0, 56, 64), null, I18n.Ui_Blueprint_Add(), uiTexture, new(17, 80, 14, 17), 4f, false);
 			BottomButtons = [
-				new("paste", new(150, 0, 64, 64), null, ModEntry.i18n.Get("ui.blueprint.paste"), uiTexture, new(112, 80, 16, 16), 4f, true),
-				new("copy", new(150, 0, 64, 64), null, ModEntry.i18n.Get("ui.blueprint.copy"), uiTexture, new(96, 80, 16, 16), 4f, true)
+				new("paste", new(150, 0, 64, 64), null, I18n.Ui_Blueprint_Paste(), uiTexture, new(112, 80, 16, 16), 4f, true),
+				new("copy", new(150, 0, 64, 64), null, I18n.Ui_Blueprint_Copy(), uiTexture, new(96, 80, 16, 16), 4f, true)
 			];
 			TopButtons = [
-				new("apply", new(150, 0, 64, 64), null, ModEntry.i18n.Get("ui.blueprint.apply"), uiTexture, new(32, 80, 16, 16), 4f, true),
-				new("save", new(150, 0, 64, 64), null, ModEntry.i18n.Get("ui.blueprint.save"), uiTexture, new(64, 80, 16, 16), 4f, true),
-				new("delete", new(150, 0, 64, 64), null, ModEntry.i18n.Get("ui.blueprint.delete"), uiTexture, new(48, 80, 16, 16), 4f, true)
+				new("apply", new(150, 0, 64, 64), null, I18n.Ui_Blueprint_Apply(), uiTexture, new(32, 80, 16, 16), 4f, true),
+				new("save", new(150, 0, 64, 64), null, I18n.Ui_Blueprint_Save(), uiTexture, new(64, 80, 16, 16), 4f, true),
+				new("delete", new(150, 0, 64, 64), null, I18n.Ui_Blueprint_Delete(), uiTexture, new(48, 80, 16, 16), 4f, true)
 			];
 			RightButtons = [
-				new("clear", new(150, 0, 64, 64), null, ModEntry.i18n.Get("ui.blueprint.clear"), uiTexture, new(80, 80, 16, 16), 4f, true),
-				new("dropbox", new(150, 0, 64, 64), null, ModEntry.i18n.Get("ui.blueprint.dropbox"), uiTexture, new(16, 48, 16, 16), 4f, true)
+				new("clear", new(150, 0, 64, 64), null, I18n.Ui_Blueprint_Clear(), uiTexture, new(80, 80, 16, 16), 4f, true),
+				new("dropbox", new(150, 0, 64, 64), null, I18n.Ui_Blueprint_Dropbox(), uiTexture, new(16, 48, 16, 16), 4f, true)
 			];
 			// loadimage 32, 97, 16, 16
 			// saveimage 16, 97, 16, 16
 
-			share = ModEntry.api.CurrentSharingService;
+			share = api.CurrentSharingService;
 			if (share != null)
 			{
-				BottomButtons.Add(new("upload", new(150, 0, 6, 64), null, ModEntry.i18n.Get("ui.sharing.upload"), uiTexture, new(16, 97, 16, 16), 4f, true));
-				BottomButtons.Add(new("download", new(150, 0, 6, 64), null, ModEntry.i18n.Get("ui.sharing.download"), uiTexture, new(32, 97, 16, 16), 4f, true));
+				BottomButtons.Add(new("upload", new(150, 0, 6, 64), null, I18n.Ui_Sharing_Upload(), uiTexture, new(16, 97, 16, 16), 4f, true));
+				BottomButtons.Add(new("download", new(150, 0, 6, 64), null, I18n.Ui_Sharing_Download(), uiTexture, new(32, 97, 16, 16), 4f, true));
 			}
 
 			AllButtons = [.. BottomButtons, .. TopButtons, .. RightButtons];
@@ -248,7 +248,7 @@ namespace HappyHomeDesigner.Menus
 				}
 
 				if (success)
-					ShowOverlayText(ModEntry.i18n.Get("ui.sharing.uploaded"));
+					ShowOverlayText(I18n.Ui_Sharing_Uploaded());
 			});
 		}
 
@@ -269,13 +269,13 @@ namespace HappyHomeDesigner.Menus
 				}
 				catch (Exception ex)
 				{
-					ShowOverlayText(ModEntry.i18n.Get("ui.sharing.downloadFailed"));
+					ShowOverlayText(I18n.Ui_Sharing_DownloadFailed());
 					LogDebug($"Failed to get blueprint from sharing service; json was not valid: \n\t{ex}");
 					return;
 				}
 
 				Selected = layouts.Count - 1;
-				ShowOverlayText(ModEntry.i18n.Get("ui.sharing.downloaded"));
+				ShowOverlayText(I18n.Ui_Sharing_Downloaded());
 			});
 		}
 
@@ -391,7 +391,7 @@ namespace HappyHomeDesigner.Menus
 			Selected = layouts.Count - 1;
 			DataService.SaveLayoutsFor(location, layouts);
 
-			ShowOverlayText(ModEntry.i18n.Get("ui.blueprint.added"));
+			ShowOverlayText(I18n.Ui_Blueprint_Added());
 			if (playSound)
 				Game1.playSound("newArtifact");
 		}
@@ -403,13 +403,13 @@ namespace HappyHomeDesigner.Menus
 
 			if (layouts[Selected].TryApply(location))
 			{
-				ShowOverlayText(ModEntry.i18n.Get("ui.blueprint.applied"));
+				ShowOverlayText(I18n.Ui_Blueprint_Applied());
 				if (playSound)
 					Game1.playSound("newArtifact");
 			}
 			else
 			{
-				ShowOverlayText(ModEntry.i18n.Get("ui.blueprint.failure"));
+				ShowOverlayText(I18n.Ui_Blueprint_Failure());
 				if (playSound)
 					Game1.playSound("cancel");
 			}
@@ -424,7 +424,7 @@ namespace HappyHomeDesigner.Menus
 			Selected = -1;
 			DataService.SaveLayoutsFor(location, layouts);
 
-			ShowOverlayText(ModEntry.i18n.Get("ui.blueprint.deleted"));
+			ShowOverlayText(I18n.Ui_Blueprint_Deleted());
 			if (playSound)
 				Game1.playSound("newArtifact");
 		}
@@ -437,7 +437,7 @@ namespace HappyHomeDesigner.Menus
 			layouts[Selected] = RoomLayoutData.CreateFrom(location, layouts[Selected].Name, layouts[Selected].FarmerName);
 			DataService.SaveLayoutsFor(location, layouts);
 
-			ShowOverlayText(ModEntry.i18n.Get("ui.blueprint.saved"));
+			ShowOverlayText(I18n.Ui_Blueprint_Saved());
 			if (playSound)
 				Game1.playSound("newArtifact");
 		}
@@ -446,7 +446,7 @@ namespace HappyHomeDesigner.Menus
 		{
 			RoomLayoutData.Clear(location);
 
-			ShowOverlayText(ModEntry.i18n.Get("ui.blueprint.cleared"));
+			ShowOverlayText(I18n.Ui_Blueprint_Cleared());
 			if (playSound)
 				Game1.playSound("newArtifact");
 		}
@@ -460,7 +460,7 @@ namespace HappyHomeDesigner.Menus
 			if (!DesktopClipboard.SetText(s))
 				return;
 
-			ShowOverlayText(ModEntry.i18n.Get("ui.blueprint.copied"));
+			ShowOverlayText(I18n.Ui_Blueprint_Copied());
 			if (playSound)
 				Game1.playSound("newArtifact");
 		}
@@ -484,7 +484,7 @@ namespace HappyHomeDesigner.Menus
 
 			if (data is null)
 			{
-				ShowOverlayText(ModEntry.i18n.Get("ui.blueprint.empty"));
+				ShowOverlayText(I18n.Ui_Blueprint_Empty());
 				if (playSound)
 					Game1.playSound("cancel");
 				return;
@@ -494,7 +494,7 @@ namespace HappyHomeDesigner.Menus
 			Selected = layouts.Count - 1;
 			DataService.SaveLayoutsFor(location, layouts);
 
-			ShowOverlayText(ModEntry.i18n.Get("ui.blueprint.pasted"));
+			ShowOverlayText(I18n.Ui_Blueprint_Pasted());
 			if (playSound)
 				Game1.playSound("newArtifact");
 		}

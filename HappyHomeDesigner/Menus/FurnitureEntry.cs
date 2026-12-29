@@ -43,7 +43,7 @@ namespace HappyHomeDesigner.Menus
 			if (!HasVariants)
 				return [new FurnitureEntry(Item)];
 
-			var variants = ModEntry.api.GetVariants(Item).Select(f => new FurnitureEntry((Furniture)f));
+			var variants = Catalog.Api.GetVariants(Item).Select(f => new FurnitureEntry((Furniture)f));
 			return [new FurnitureEntry(Item), .. variants];
 		}
 

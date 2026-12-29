@@ -5,7 +5,7 @@
 		<EnableHarmony>true</EnableHarmony>
 		<LangVersion>Latest</LangVersion>
 		<BundleExtraAssemblies>ThirdParty</BundleExtraAssemblies>
-		<IgnoreModFilePatterns>\.fx$,\.pdn$,\.old$</IgnoreModFilePatterns>
+		<IgnoreModFilePatterns>\.pdn$,\.old$</IgnoreModFilePatterns>
 	</PropertyGroup>
 
 	<PropertyGroup>
@@ -21,29 +21,25 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Leclair.Stardew.ModManifestBuilder" Version="2.3.1" />
+		<PackageReference Include="Leclair.Stardew.ModManifestBuilder" Version="2.4.1" />
 		<PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+		<PackageReference Include="Pathoschild.Stardew.ModTranslationClassBuilder" Version="2.2.1" />
+		<PackageReference Include="tlitookilakin.StarModGen" Version="1.1.1" ExcludeAssets="runtime" />
 		<Reference Include="Newtonsoft.Json" HintPath="$(GamePath)\smapi-internal\Newtonsoft.Json.dll" private="false" />
 		<Reference Include="BmFont" HintPath="$(GamePath)\BmFont.dll" private="false" />
 		<SMAPIDependency Include="PeacefulEnd.AlternativeTextures" Required="false" />
-		<Shaders Include="assets/**/*.fx" />
-	</ItemGroup>
-	
-	<ItemGroup Condition="'$(Configuration)' != 'Debug'">
-		<EmbeddedResource Include="assets/**/*.mgfx" />
 	</ItemGroup>
 
-	<PropertyGroup Condition="'$(Configuration)' != 'Debug'">
-		<IgnoreModFilePatterns>$(IgnoreModFilePatterns),\.mgfx$</IgnoreModFilePatterns>
-	</PropertyGroup>
+	<ItemGroup>
+		<AdditionalFiles Include="assets/data/furniture.json" GameAssetMerge="Data/Furniture" />
+		<AdditionalFiles Include="assets/data/objects.json" GameAssetMerge="Data/Objects" />
+		<AdditionalFiles Include="assets/data/powers.json" GameAssetMerge="Data/Powers" />
+		<AdditionalFiles Include="assets/data/tools.json" GameAssetMerge="Data/Tools" />
+		<AdditionalFiles Include="assets/textures/mail.png" GameAssetLoad="/Mail" />
+	</ItemGroup>
 
 	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
 		<AssemblyMetadata Include="ProjectPath" Value="$(ProjectDir)" />
-		<Content Include="..\HappyHomeDesigner.AlternativeTextures\bin\$(Configuration)\net6.0\HappyHomeDesigner.AlternativeTextures.dll" 
-				 IsAssembly="true" CopyToOutputDirectory="IfDifferent" />
+		<Content Include="..\HappyHomeDesigner.AlternativeTextures\bin\$(Configuration)\net6.0\HappyHomeDesigner.AlternativeTextures.dll" IsAssembly="true" CopyToOutputDirectory="IfDifferent" />
 	</ItemGroup>
-
-	<Target Name="CompileShaders" Inputs="@(Shaders)" BeforeTargets="Compile" Outputs="@(Shaders -> '%(RelativeDir)%(filename).mgfx')">
-		<Exec Command="mgfxc %(Shaders.FullPath) %(Shaders.RelativeDir)%(Shaders.filename).mgfx /Profile:OpenGL" ConsoleToMsBuild="true" />
-	</Target>
 </Project>

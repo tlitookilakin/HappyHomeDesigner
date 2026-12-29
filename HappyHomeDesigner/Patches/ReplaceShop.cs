@@ -5,14 +5,16 @@ using StardewValley;
 using StardewValley.GameData.Shops;
 using System.Collections.Generic;
 using System.Reflection.Emit;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
 	internal class ReplaceShop
 	{
-		internal static void Apply(HarmonyHelper helper)
+		[ModEvent]
+		internal static void Apply(object _, ModInitEventArgs e)
 		{
-			helper.WithAll<Utility>(nameof(Utility.TryOpenShopMenu)).Transpiler(PatchOpenShop);
+			e.Harmony.WithAll<Utility>(nameof(Utility.TryOpenShopMenu)).Transpiler(PatchOpenShop);
 		}
 
 		public static IEnumerable<CodeInstruction> PatchOpenShop(IEnumerable<CodeInstruction> src, ILGenerator gen)

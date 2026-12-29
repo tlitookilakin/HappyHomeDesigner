@@ -1,10 +1,10 @@
 {
 	"CollectorsCatalogue": {
-		"ItemId": "(F)@_CollectorsCatalogue",
-		"Condition": "PLAYER_HAS_MAIL Current @_IsCollectorMember"
+		"ItemId": "(F){{ModId}}_CollectorsCatalogue",
+		"Condition": "PLAYER_HAS_MAIL Current {{ModId}}_IsCollectorMember"
 	},
 	"BlueprintBook": {
-		"ItemId": "(T)@_BlueprintBook",
+		"ItemId": "(T){{ModId}}_BlueprintBook",
 		"Price": 5000
 	},
 	"TrashCatalogue": {

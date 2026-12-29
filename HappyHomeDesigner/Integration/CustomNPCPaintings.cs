@@ -2,6 +2,7 @@
 using HappyHomeDesigner.Menus;
 using StardewValley;
 using StardewValley.Menus;
+using StarModGen.Lib;
 using System;
 using System.Reflection;
 
@@ -13,14 +14,15 @@ namespace HappyHomeDesigner.Integration
 
 		private const string ID = "AvalonMFX.CustomNPCPaintings";
 
-		internal static void Init()
+		[ModEvent]
+		internal static void Init(object _, ModInitEventArgs e)
 		{
-			if (!ModEntry.helper.ModRegistry.TryGetMod(ID, out var mod))
+			if (!e.Helper.ModRegistry.TryGetMod(ID, out var mod))
 				return;
 
 			if (!mod.Manifest.TryGetType("DynamicNPCPaintings.UI.Customiser", out var type))
 			{
-				LogWarn(ModEntry.i18n.Get("logging.cnpcp.notype"));
+				LogWarn(I18n.Logging_Cnpcp_Notype());
 				LogTrace("CNPC: no menu type");
 				return;
 

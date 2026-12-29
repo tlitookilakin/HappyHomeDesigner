@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using HappyHomeDesigner.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
@@ -15,13 +16,22 @@ namespace HappyHomeDesigner.Integration
 		public static Func<string, List<SpaceTab>> GetTabs = (s) => null;
 		private static Func<IEnumerable<KeyValuePair<string, string>>> GetCataloguesImpl;
 		private static IAssetName FurnitureDataName;
+		private static IModHelper helper;
+		private static API api;
 
-		internal static void Init()
+		internal static void Setup(object _, ModInitEventArgs e)
 		{
-			if (!ModEntry.helper.ModRegistry.IsLoaded("spacechase0.SpaceCore"))
+			if (!e.Helper.ModRegistry.IsLoaded("spacechase0.SpaceCore"))
 				return;
 
-			var asm = ModEntry.helper.ModRegistry.GetApi("spacechase0.SpaceCore")?.GetType()?.Assembly;
+			helper = e.Helper;
+			api = e.Api;
+			e.Helper.Events.GameLoop.GameLaunched += Init;
+		}
+
+		private static void Init(object _, GameLaunchedEventArgs e)
+		{
+			var asm = helper.ModRegistry.GetApi("spacechase0.SpaceCore")?.GetType()?.Assembly;
 			if (asm is null)
 				return;
 
@@ -41,21 +51,21 @@ namespace HappyHomeDesigner.Integration
 				.GetMethod(nameof(ReadFurnitureActions), BindingFlags.Static | BindingFlags.NonPublic)
 				.MakeGenericMethod(type).CreateDelegate<Func<IEnumerable<KeyValuePair<string, string>>>>();
 
-			ModEntry.api.AddCatalogueProvider(new Spacecore());
+			api.AddCatalogueProvider(new Spacecore());
 
-			FurnitureDataName = ModEntry.helper.GameContent.ParseAssetName("spacechase0.SpaceCore/FurnitureExtensionData");
-			ModEntry.helper.Events.Content.AssetsInvalidated += Invalidated;
+			FurnitureDataName = helper.GameContent.ParseAssetName("spacechase0.SpaceCore/FurnitureExtensionData");
+			helper.Events.Content.AssetsInvalidated += Invalidated;
 		}
 
 		private static void Invalidated(object sender, AssetsInvalidatedEventArgs e)
 		{
 			if (e.NamesWithoutLocale.Contains(FurnitureDataName))
-				ModEntry.api.InvalidateProviderCache();
+				api.InvalidateProviderCache();
 		}
 
 		private static List<SpaceTab> GetTabsFor<T>(string id)
 		{
-			var dict = ModEntry.helper.GameContent.Load<Dictionary<string, T>>("spacechase0.SpaceCore/ShopExtensionData");
+			var dict = helper.GameContent.Load<Dictionary<string, T>>("spacechase0.SpaceCore/ShopExtensionData");
 			if (!dict.TryGetValue(id, out var data))
 				return null;
 
@@ -76,7 +86,7 @@ namespace HappyHomeDesigner.Integration
 			try
 			{
 				foreach (var tab in ret)
-					tab.texture = ModEntry.helper.GameContent.Load<Texture2D>(tab.IconTexture);
+					tab.texture = helper.GameContent.Load<Texture2D>(tab.IconTexture);
 			}
 			catch (Exception ex)
 			{

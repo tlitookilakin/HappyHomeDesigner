@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection.Emit;
 using SObject = StardewValley.Object;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
@@ -21,9 +22,10 @@ namespace HappyHomeDesigner.Patches
 		private static bool isInPlacement = false;
 		private static bool isInRemove = false;
 
-		internal static void Apply(HarmonyHelper harmony)
+		[ModEvent]
+		internal static void Apply(object _, ModInitEventArgs e)
 		{
-			harmony
+			e.Harmony
 				.With<SObject>(nameof(SObject.drawPlacementBounds)).Transpiler(ModifyPreview)
 				.With(nameof(SObject.placementAction)).Prefix(BeforePlace).Postfix(AfterPlace)
 				.With<FishTankFurniture>(nameof(FishTankFurniture.GetTankBounds)).Postfix(ModifyBounds)
@@ -34,18 +36,18 @@ namespace HappyHomeDesigner.Patches
 				.With(nameof(Furniture.AllowPlacementOnThisTile)).Postfix(ForcePlacement)
 				.With(nameof(Furniture.canBeRemoved)).Prefix(BeforeRemove).Postfix(AfterRemove);
 
-			ModEntry.helper.Events.Display.RenderingWorld += ResetLayer;
+			e.Helper.Events.Display.RenderingWorld += ResetLayer;
 
-			if (ModEntry.helper.ModRegistry.TryGetMod("leroymilo.FurnitureFramework", out var mod))
+			if (e.Helper.ModRegistry.TryGetMod("leroymilo.FurnitureFramework", out var mod))
 			{
 				if (mod.Manifest.TryGetType("FurnitureFramework.Data.FType.FType", out var type))
-					harmony.With(type, "IsClicked", [typeof(Furniture), typeof(int), typeof(int)]).Transpiler(FixInteractionsFF);
+					e.Harmony.With(type, "IsClicked", [typeof(Furniture), typeof(int), typeof(int)]).Transpiler(FixInteractionsFF);
 				else
 					LogWarn("Failed to find assembly for Furniture Framework");
 			}
 			else
 			{
-				harmony.With<GameLocation>(nameof(GameLocation.checkAction)).Transpiler(FixInteractions);
+				e.Harmony.With<GameLocation>(nameof(GameLocation.checkAction)).Transpiler(FixInteractions);
 			}
 		}
 
@@ -59,7 +61,7 @@ namespace HappyHomeDesigner.Patches
 		private static bool ForcePlacement(bool allowed, Furniture __instance)
 		{
 			return allowed || (
-				ModEntry.config.AllowOverlap && 
+				Config.AllowOverlap && 
 				(Catalog.ActiveMenu.Value != null || Game1.activeClickableMenu is BlueprintMenu) &&
 				(
 					__instance.furniture_type.Value is 12 ||
@@ -106,7 +108,7 @@ namespace HappyHomeDesigner.Patches
 
 		public static float ModifyDepth(float value, Furniture furn)
 		{
-			if (!ModEntry.config.AllowOverlap)
+			if (!Config.AllowOverlap)
 				return value;
 
 			if (furn.IsWallItem(true))
@@ -134,7 +136,7 @@ namespace HappyHomeDesigner.Patches
 
 		private static Furniture HideIfOverlapped(Furniture furn)
 		{
-			if (!isInRemove || !ModEntry.config.AllowOverlap || furn is null)
+			if (!isInRemove || !Config.AllowOverlap || furn is null)
 				return furn;
 
 			if (furn.IsWallItem() || furn.furniture_type.Value is 12 || furn.HasContextTag("ff_category_floor"))
@@ -200,9 +202,9 @@ namespace HappyHomeDesigner.Patches
 		{
 			return
 				!Game1.isCheckingNonMousePlacement &&
-				ModEntry.config.EnableFreePlace &&
+				Config.EnableFreePlace &&
 				Catalog.ActiveMenu.Value != null &&
-				ModEntry.config.FreePlaceKeys.IsDown();
+				Config.FreePlaceKeys.IsDown();
 		}
 
 		private static void BeforePlace()

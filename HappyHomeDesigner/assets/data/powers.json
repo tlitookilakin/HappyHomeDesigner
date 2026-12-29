@@ -1,9 +1,12 @@
 {
 	"/MembershipCard": {
-		"DisplayName": "[LocalizedText Mods/@/Strings:item.card.name]",
-		"Description": "[LocalizedText Mods/@/Strings:item.card.desc]",
-		"TexturePath": "Mods/@/Catalogue",
-		"TexturePosition": {"X": 0, "Y": 32},
-		"UnlockedCondition" : "PLAYER_HAS_MAIL Current @_IsCollectorMember"
+		"DisplayName": "[LocalizedText Mods/{{ModId}}/Strings:item.card.name]",
+		"Description": "[LocalizedText Mods/{{ModId}}/Strings:item.card.desc]",
+		"TexturePath": "Mods/{{ModId}}/Catalogue",
+		"TexturePosition": {
+			"X": 0,
+			"Y": 32
+		},
+		"UnlockedCondition": "PLAYER_HAS_MAIL Current {{ModId}}_IsCollectorMember"
 	}
 }

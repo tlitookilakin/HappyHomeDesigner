@@ -31,7 +31,7 @@ namespace HappyHomeDesigner.Menus
 			CellHeight = cellHeight;
 			this.items = items;
 
-			search = new(items, null, Game1.smallFont, Game1.textColor) { TitleText = ModEntry.i18n.Get("ui.search.name") };
+			search = new(items, null, Game1.smallFont, Game1.textColor) { TitleText = I18n.Ui_Search_Name() };
 			scrollBar = new(showSearch ? search : items);
 
 			search_visible = showSearch;
@@ -65,7 +65,7 @@ namespace HappyHomeDesigner.Menus
 
 		private void DrawOverlay(SpriteBatch b)
 		{
-			if (!ModEntry.config.SeasonalOverlay)
+			if (!Config.SeasonalOverlay)
 				return;
 
 			int yOffset = Game1.currentLocation.GetSeasonIndex() * 64;

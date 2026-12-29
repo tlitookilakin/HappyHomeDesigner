@@ -9,6 +9,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using SObject = StardewValley.Object;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
@@ -19,9 +20,10 @@ namespace HappyHomeDesigner.Patches
 			= AccessTools.FieldRefAccess<Chest, int>("currentLidFrame");
 		private static readonly string[] IdBlacklist = ["(O)590"];
 
-		internal static void Apply(HarmonyHelper helper)
+		[ModEvent]
+		internal static void Apply(object _, ModInitEventArgs e)
 		{
-			helper
+			e.Harmony
 				.With<GameLocation>(nameof(GameLocation.LowPriorityLeftClick)).Postfix(TryPickupCraftable)
 				.With<SObject>(nameof(SObject.placementAction)).Postfix(UpdateIfNeeded)
 				.With<Item>(nameof(Item.canStackWith)).Postfix(DisableSpecialStacking);
@@ -84,7 +86,7 @@ namespace HappyHomeDesigner.Patches
 			if (handled)
 				return true;
 
-			if (Game1.activeClickableMenu != null || !Catalog.MenuVisible() || !ModEntry.config.PickupCraftables)
+			if (Game1.activeClickableMenu != null || !Catalog.MenuVisible() || !Config.PickupCraftables)
 				return false;
 
 			var where = who.currentLocation;

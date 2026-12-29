@@ -1,5 +1,4 @@
 ﻿using HappyHomeDesigner.Data;
-using HappyHomeDesigner.Integration;
 using HappyHomeDesigner.Patches;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
@@ -7,13 +6,13 @@ using Microsoft.Xna.Framework.Graphics;
 using Netcode;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
-using StardewModdingAPI.Utilities;
 using StardewValley;
 using StardewValley.GameData.Shops;
 using StardewValley.ItemTypeDefinitions;
 using StardewValley.Menus;
 using StardewValley.Mods;
 using StardewValley.Objects;
+using StarModGen.Lib;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -29,10 +28,18 @@ namespace HappyHomeDesigner.Framework
 		private static readonly AccessTools.FieldRef<MouseWheelScrolledEventArgs, int> ScrollOldValue =
 			GetDirect<MouseWheelScrolledEventArgs, int>(nameof(MouseWheelScrolledEventArgs.OldValue));
 
-		public static void Suppress(this SButton button)
+		private static IModHelper helper = null!;
+		private static API api = null!;
+
+		[ModEvent]
+		internal static void Init(object _, ModInitEventArgs e)
 		{
-			ModEntry.helper.Input.Suppress(button);
+			helper = e.Helper;
+			api = e.Api;
 		}
+
+		public static void Suppress(this SButton button)
+			=> helper.Input.Suppress(button);
 
 		public static AccessTools.FieldRef<T, F> GetDirect<T, F>(string PropertyName)
 		{
@@ -61,20 +68,6 @@ namespace HappyHomeDesigner.Framework
 
 			// suppress event
 			ScrollOldValue(e) = e.NewValue;
-		}
-
-		public static bool TryGetGenericOf(this Type type, int index, [NotNullWhen(true)] out Type generic)
-		{
-			generic = null;
-			if (!type.IsGenericType)
-				return false;
-
-			var generics = type.GetGenericArguments();
-			if (generics.Length <= index)
-				return false;
-
-			generic = generics[index];
-			return true;
 		}
 
 		public static void DrawFrame(this SpriteBatch b, Texture2D texture, Rectangle dest, Rectangle source, 
@@ -132,58 +125,6 @@ namespace HappyHomeDesigner.Framework
 				);
 		}
 
-		public static void QuickBind(this IGMCM gmcm, IManifest manifest, object config, string name, 
-			bool titleOnly = false, string[] allowedValues = null, Func<string, string> formatValue = null)
-		{
-			var prop = config.GetType().GetProperty(name) ??
-				throw new ArgumentException($"Public property of name '{name}' not found on config.");
-
-			if (titleOnly)
-				gmcm.SetTitleScreenOnlyForNextOptions(manifest, true);
-
-			var title = $"config.{prop.Name}.name";
-			var desc = $"config.{prop.Name}.desc";
-			var type = prop.PropertyType;
-
-			if (type == typeof(bool))
-				gmcm.AddBoolOption(manifest,
-				prop.GetMethod!.CreateDelegate<Func<bool>>(config),
-				prop.SetMethod!.CreateDelegate<Action<bool>>(config),
-				() => ModEntry.i18n.Get(title),
-				() => ModEntry.i18n.Get(desc));
-
-			else if (type == typeof(KeybindList))
-				gmcm.AddKeybindList(manifest,
-				prop.GetMethod!.CreateDelegate<Func<KeybindList>>(config),
-				prop.SetMethod!.CreateDelegate<Action<KeybindList>>(config),
-				() => ModEntry.i18n.Get(title),
-				() => ModEntry.i18n.Get(desc));
-
-			else if (type == typeof(string))
-				gmcm.AddTextOption(manifest,
-				prop.GetMethod!.CreateDelegate<Func<string>>(config),
-				prop.SetMethod!.CreateDelegate<Action<string>>(config),
-				() => ModEntry.i18n.Get(title),
-				() => ModEntry.i18n.Get(desc),
-				allowedValues, formatValue);
-
-			else
-				throw new ArgumentException($"Config property '{name}' is of unsupported type '{type.FullName}'.");
-
-			if (titleOnly)
-				gmcm.SetTitleScreenOnlyForNextOptions(manifest, false);
-		}
-
-		public static void QuickPage(this IGMCM gmcm, IManifest manifest, string name, string owner = "")
-		{
-			gmcm.AddPage(manifest, owner);
-			gmcm.AddPageLink(manifest, name,
-				() => ModEntry.i18n.Get($"config.{name}.name"),
-				() => ModEntry.i18n.Get($"config.{name}.desc")
-			);
-			gmcm.AddPage(manifest, name, () => ModEntry.i18n.Get($"config.{name}.name"));
-		}
-
 		public static int Find<T>(this IReadOnlyList<T> items, T which) where T : class
 		{
 			int count = items.Count;
@@ -200,10 +141,10 @@ namespace HappyHomeDesigner.Framework
 		{
 			return id switch
 			{
-				"Furniture Catalogue" => (ignore_config || ModEntry.config.ReplaceFurnitureCatalog),
-				"Catalogue" => (ignore_config || ModEntry.config.ReplaceWallpaperCatalog),
+				"Furniture Catalogue" => (ignore_config || Config.ReplaceFurnitureCatalog),
+				"Catalogue" => (ignore_config || Config.ReplaceWallpaperCatalog),
 				_ =>
-					(ignore_config || ModEntry.config.ReplaceRareCatalogs) &&
+					(ignore_config || Config.ReplaceRareCatalogs) &&
 					shop.CustomFields is Dictionary<string, string> fields &&
 					fields.ContainsKey("HappyHomeDesigner/Catalogue")
 			};
@@ -286,7 +227,7 @@ namespace HappyHomeDesigner.Framework
 		// TODO add support for FF
 		private static string GetModdedShop(string id)
 		{
-			if (ModEntry.api.ShopsByFurniture.TryGetValue(id, out var ret))
+			if (api.ShopsByFurniture.TryGetValue(id, out var ret))
 				return ret;
 
 			return null;
@@ -294,7 +235,7 @@ namespace HappyHomeDesigner.Framework
 
 		public static bool TryGetCollection(string shopId, out IStyleSet collection)
 		{
-			if (ModEntry.api.FurnitureByShops.TryGetValue(shopId, out var itemId) && ItemRegistry.GetData(itemId) is ParsedItemData itemData)
+			if (api.FurnitureByShops.TryGetValue(shopId, out var itemId) && ItemRegistry.GetData(itemId) is ParsedItemData itemData)
 			{
 				StyleCollection style = new()
 				{
@@ -312,14 +253,6 @@ namespace HappyHomeDesigner.Framework
 			collection = null;
 			return false;
 		}
-
-		public static Color Mult(this Color a, Color b)
-			=> new(
-				(a.R / 255f) * (b.R / 255f),
-				(a.G / 255f) * (b.G / 255f),
-				(a.B / 255f) * (b.B / 255f),
-				(a.A / 255f) * (b.A / 255f)
-			);
 
 		public static string SanitizeFilename(this string fname)
 		{
@@ -368,9 +301,7 @@ namespace HappyHomeDesigner.Framework
 		}
 
 		public static Dictionary<string, string> Get(this ModDataDictionary dict)
-		{
-			return new Dictionary<string, string>(dict.Pairs);
-		}
+			=> [with(dict.Pairs)];
 
 		public static void TryHover(this ClickableTextureComponent c, int x, int y, ref string hoverText)
 		{
@@ -441,9 +372,9 @@ namespace HappyHomeDesigner.Framework
 				if (ID[i] == '_')
 				{
 					var id = ID[..i];
-					if (ModEntry.helper.ModRegistry.IsLoaded(id))
+					if (helper.ModRegistry.IsLoaded(id))
 					{
-						info = ModEntry.helper.ModRegistry.Get(id);
+						info = helper.ModRegistry.Get(id);
 						return true;
 					}
 				}
@@ -518,11 +449,6 @@ namespace HappyHomeDesigner.Framework
 					return;
 				}
 			}
-		}
-
-		public static T BindWith<T>(this Delegate d, object ctx) where T : Delegate
-		{
-			return d.Method.CreateDelegate<T>(ctx);
 		}
 	}
 }

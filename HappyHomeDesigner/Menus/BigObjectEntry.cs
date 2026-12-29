@@ -24,7 +24,7 @@ namespace HappyHomeDesigner.Menus
 			if (!HasVariants)
 				return [new BigObjectEntry(Item)];
 
-			var variants = ModEntry.api.GetVariants(Item).Select(f => new BigObjectEntry((SObject)f));
+			var variants = Catalog.Api.GetVariants(Item).Select(f => new BigObjectEntry((SObject)f));
 			return [new BigObjectEntry(Item), .. variants];
 		}
 	}

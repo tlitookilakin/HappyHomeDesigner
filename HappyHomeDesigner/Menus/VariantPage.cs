@@ -249,16 +249,16 @@ namespace HappyHomeDesigner.Menus
 		{
 			if (Hovered is not null)
 			{
-				if (ModEntry.config.FurnitureTooltips)
+				if (Config.FurnitureTooltips)
 					drawToolTip(b, Hovered.Item.getDescription(), Hovered.Item.DisplayName, Hovered.Item);
 
-				if (ModEntry.config.Magnify)
+				if (Config.Magnify)
 					DrawMagnified(b, Hovered.Item);
 			}
 
 			if (HoveredVariant is not null)
 			{
-				if (ModEntry.config.Magnify)
+				if (Config.Magnify)
 					DrawMagnified(b, HoveredVariant.Item);
 			}
 		}
@@ -351,7 +351,7 @@ namespace HappyHomeDesigner.Menus
 
 				if (allowVariants)
 				{
-					if (ModEntry.config.FavoriteModifier.IsDown())
+					if (Config.FavoriteModifier.IsDown())
 					{
 						if (entry.ToggleFavorite(playSound))
 							Favorites.Add(entry);
@@ -378,7 +378,7 @@ namespace HappyHomeDesigner.Menus
 					Selected = null;
 				}
 
-				if (ModEntry.config.GiveModifier.IsDown())
+				if (Config.GiveModifier.IsDown())
 				{
 					if (Game1.player.addItemToInventoryBool(entry.GetOne()) && playSound)
 						Game1.playSound("pickUpItem");

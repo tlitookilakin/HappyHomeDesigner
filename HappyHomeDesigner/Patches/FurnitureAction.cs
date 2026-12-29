@@ -5,14 +5,16 @@ using StardewValley;
 using StardewValley.Objects;
 using System.Collections.Generic;
 using static HappyHomeDesigner.Framework.ModUtilities;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
 	internal class FurnitureAction
 	{
-		internal static void Apply(HarmonyHelper helper)
+		[ModEvent]
+		internal static void Apply(object _, ModInitEventArgs e)
 		{
-			helper.With<Furniture>(nameof(Furniture.checkForAction)).Prefix(CheckAction);
+			e.Harmony.With<Furniture>(nameof(Furniture.checkForAction)).Prefix(CheckAction);
 		}
 
 		private static List<string> GetCatalogues(Item i, bool held)
@@ -148,7 +150,7 @@ namespace HappyHomeDesigner.Patches
 			}
 
 			if (
-				ModEntry.config.EarlyDeluxe && targetShops.Count == 2 &&
+				Config.EarlyDeluxe && targetShops.Count == 2 &&
 				targetShops.Contains("Furniture Catalogue") && targetShops.Contains("Catalogue")
 			)
 			{

@@ -156,7 +156,7 @@ namespace HappyHomeDesigner.Data
 			if (where.Name != Location)
 				return false;
 
-			if (!ModEntry.config.DisableBlueprintChecks)
+			if (!Config.DisableBlueprintChecks)
 			{
 				List<string> errors = [];
 				foreach (var furn in Furniture)

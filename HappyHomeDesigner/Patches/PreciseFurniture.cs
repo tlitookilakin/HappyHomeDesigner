@@ -3,17 +3,20 @@ using HarmonyLib;
 using StardewModdingAPI;
 using System;
 using System.Reflection;
+using HappyHomeDesigner.StarModGen;
+using StarModGen.Lib;
 
 namespace HappyHomeDesigner.Patches
 {
 	internal class PreciseFurniture
 	{
-		public static void Apply(HarmonyHelper harmony)
+		[ModEvent]
+		public static void Apply(object _, ModInitEventArgs e)
 		{
-			if (!ModEntry.helper.ModRegistry.TryGetMod("Espy.PreciseFurniture", out var mod))
+			if (!e.Helper.ModRegistry.TryGetMod("Espy.PreciseFurniture", out var mod))
 				return;
 
-			if (!TryPatch(harmony, mod.Manifest))
+			if (!TryPatch(e.Harmony, mod.Manifest))
 				LogWarn("Some patches for Precise Furniture failed, some things may be weird...");
 			else
 				LogTrace("All patches for Precise Furniture applied.");
