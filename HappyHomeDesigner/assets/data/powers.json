@@ -1,5 +1,5 @@
 {
-	"/MembershipCard": {
+	"{{ModId}}_MembershipCard": {
 		"DisplayName": "[LocalizedText Mods/{{ModId}}/Strings:item.card.name]",
 		"Description": "[LocalizedText Mods/{{ModId}}/Strings:item.card.desc]",
 		"TexturePath": "Mods/{{ModId}}/Catalogue",

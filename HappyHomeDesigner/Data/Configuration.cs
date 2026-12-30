@@ -60,6 +60,7 @@ public partial class Configuration
 
 	public bool Magnify { get; set; } = false;
 
+	[ConfigPage("tweaks")]
 	[ConfigRange(Max = 5f, Min = 1f, Step = .1f)]
 	public float MagnifyScale { get; set => field = Math.Clamp(value, 1f, 5f); } = 2f;
 

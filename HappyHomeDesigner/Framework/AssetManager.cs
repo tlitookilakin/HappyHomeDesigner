@@ -1,6 +1,5 @@
 ﻿using HappyHomeDesigner.Data;
 using HappyHomeDesigner.Menus;
-using HappyHomeDesigner.StarModGen;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
@@ -22,7 +21,7 @@ public partial class AssetManager
 	[Asset("/UI")]
 	public static partial Texture2D MenuTexture { get; }
 
-	[Asset("/Overlay", "assets/texxtures/season_overlay.png")]
+	[Asset("/Overlay", "assets/textures/season_overlay.png")]
 	public static partial Texture2D OverlayTexture { get; }
 
 	[Asset("/Catalogue", "assets/textures/catalog.png")]
@@ -73,12 +72,12 @@ public partial class AssetManager
 		if (asset.Data is Dictionary<string, string> data)
 		{
 			data.TryAdd(CARD_MAIL,
-				$"[letterbg Mods/{MOD_ID}/Mail 0]^{Game1.content.LoadString($"{LANG_PATH}:mail.collectorAcceptance.text")}" +
-				$" ^ ^\t\t-Esme Blackbriar%item id (O){CARD_ID} 1 %%[#]{Game1.content.LoadString($"{LANG_PATH}:mail.collectorAcceptance.name")}"
+				$"[letterbg Mods/{MOD_ID}/Mail 0]^{I18n.Mail_CollectorAcceptance_Text()}" +
+				$" ^ ^\t\t-Esme Blackbriar%item id (O){CARD_ID} 1 %%[#]{I18n.Mail_CollectorAcceptance_Name()}"
 			);
 
 			data.TryAdd(FAIRY_MAIL,
-				$"[letterbg 2]{Game1.content.LoadString($"{LANG_PATH}:mail.fairyDust.text")}[#]{Game1.content.LoadString($"{LANG_PATH}:mail.fairyDust.name")}"
+				$"[letterbg 2]{I18n.Mail_FairyDust_Text()}[#]{I18n.Mail_FairyDust_Name()}"
 			);
 		}
 	}

@@ -30,13 +30,13 @@ namespace HappyHomeDesigner
 			AssetHelper.Init(helper, Monitor);
 			api = new();
 
-			InitMod?.Invoke(this, new(helper, api, new(new(MOD_ID), Monitor)));
+			InitMod?.Invoke(this, new(helper, api, new(new(MOD_ID), Monitor), Monitor));
+			Helper.Events.GameLoop.GameLaunched += Launched;
 		}
 
 		public override object GetApi()
 			=> api;
 
-		[ModEvent]
 		internal void Launched(object sender, GameLaunchedEventArgs e)
 		{
 			if (Helper.ModRegistry.IsLoaded("spacechase0.BiggerBackpack"))
@@ -44,5 +44,5 @@ namespace HappyHomeDesigner
 		}
 	}
 
-	public record ModInitEventArgs(IModHelper Helper, API Api, HarmonyHelper Harmony);
+	public record ModInitEventArgs(IModHelper Helper, API Api, HarmonyHelper Harmony, IMonitor Monitor);
 }

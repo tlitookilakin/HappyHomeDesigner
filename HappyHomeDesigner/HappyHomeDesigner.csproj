@@ -21,13 +21,16 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Leclair.Stardew.ModManifestBuilder" Version="2.4.1" />
+		<PackageReference Include="Leclair.Stardew.ModManifestBuilder" Version="2.4.1" PrivateAssets="All" />
 		<PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
-		<PackageReference Include="Pathoschild.Stardew.ModTranslationClassBuilder" Version="2.2.1" />
-		<PackageReference Include="tlitookilakin.StarModGen" Version="1.1.1" ExcludeAssets="runtime" />
+		<PackageReference Include="Pathoschild.Stardew.ModTranslationClassBuilder" Version="2.2.1" PrivateAssets="All" />
+		<PackageReference Include="tlitookilakin.StarModGen" Version="1.1.6" ExcludeAssets="runtime" PrivateAssets="all">
+			<IncludeAssets>compile; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
 		<Reference Include="Newtonsoft.Json" HintPath="$(GamePath)\smapi-internal\Newtonsoft.Json.dll" private="false" />
 		<Reference Include="BmFont" HintPath="$(GamePath)\BmFont.dll" private="false" />
 		<SMAPIDependency Include="PeacefulEnd.AlternativeTextures" Required="false" />
+		<SMAPIDependency Include="spacechase0.GenericModConfigMenu" Required="false" Version="1.16.0" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -38,8 +41,10 @@
 		<AdditionalFiles Include="assets/textures/mail.png" GameAssetLoad="/Mail" />
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
-		<AssemblyMetadata Include="ProjectPath" Value="$(ProjectDir)" />
-		<Content Include="..\HappyHomeDesigner.AlternativeTextures\bin\$(Configuration)\net6.0\HappyHomeDesigner.AlternativeTextures.dll" IsAssembly="true" CopyToOutputDirectory="IfDifferent" />
-	</ItemGroup>
+	<Target Name="ATPlugin" AfterTargets="Build">
+		<MSBuild Projects="..\HappyHomeDesigner.AlternativeTextures\HappyHomeDesigner.AlternativeTextures.csproj" Targets="Build" Properties="BuildProjectReferences=false">
+			<Output TaskParameter="TargetOutputs" ItemName="PluginAssembly" />
+		</MSBuild>
+		<Copy SourceFiles="@(PluginAssembly)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+	</Target>
 </Project>

@@ -47,7 +47,7 @@ namespace HappyHomeDesigner.Framework
 			}
 
 			foreach (var plugin in plugins)
-				plugin.Init(e.Helper, e.Api);
+				plugin.Init(e.Helper, e.Api, e.Monitor);
 		}
 
 		[ModEvent]

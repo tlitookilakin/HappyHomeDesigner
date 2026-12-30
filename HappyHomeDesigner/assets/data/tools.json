@@ -1,5 +1,5 @@
 {
-	"/HandCatalogue": {
+	"{{ModId}}_HandCatalogue": {
 		"DisplayName": "[LocalizedText Mods/{{ModId}}/Strings:item.portable.name]",
 		"Description": "[LocalizedText Mods/{{ModId}}/Strings:item.portable.desc]",
 		"Texture": "Mods/{{ModId}}/DynamicTexture",
@@ -10,7 +10,7 @@
 			"InstantUse": true
 		}
 	},
-	"/BlueprintBook": {
+	"{{ModId}}_BlueprintBook": {
 		"DisplayName": "[LocalizedText Mods/{{ModId}}/Strings:item.blueprint.name]",
 		"Description": "[LocalizedText Mods/{{ModId}}/Strings:item.blueprint.desc]",
 		"Texture": "Mods/{{ModId}}/DynamicTexture",

@@ -1,7 +1,7 @@
 ﻿using AlternativeTextures.Framework.Models;
 using HappyHomeDesigner;
-using HappyHomeDesigner.Framework;
 using HappyHomeDesigner.Patches;
+using HappyHomeDesigner.StarModGen;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -23,13 +23,13 @@ internal static class Patches
 	private static Func<string, int, bool> IsVariationDisabled = null!;
 	private static Func<AlternativeTextureModel, int, int, bool, bool> IsFrameValid = null!;
 
-	internal static void Init(IModHelper Helper, IHomeDesignerAPI Api)
+	internal static void Init(IModHelper Helper, IHomeDesignerAPI Api, IMonitor monitor)
 	{
 		const BindingFlags FLAGS = BindingFlags.NonPublic | BindingFlags.Public;
 
 		helper = Helper;
 		api = Api;
-		var harmony = new HarmonyHelper(new(MOD_ID));
+		var harmony = new HarmonyHelper(new(Constants.MOD_ID + ".AlternatativeTextures"), monitor);
 		var manager = typeof(AlternativeTextures.AlternativeTextures).GetField("textureManager", BindingFlags.Static | FLAGS)!.GetValue(null)!;
 		var config = typeof(AlternativeTextures.AlternativeTextures)!.GetField("modConfig", BindingFlags.Static | FLAGS)!.GetValue(null)!;
 
@@ -72,7 +72,7 @@ internal static class Patches
 		if (__instance.bigCraftable.Value && scaleSize > .2f)
 			scaleSize /= 2f;
 
-		if (TryDrawWithTexture(__instance, spriteBatch, (int)location.X, (int)location.Y, transparency, layerDepth, scaleSize, color))
+		if (!TryDrawWithTexture(__instance, spriteBatch, (int)location.X, (int)location.Y, transparency, layerDepth, scaleSize, color))
 			return true;
 
 		__instance.DrawMenuIcons(spriteBatch, location, scaleSize, transparency, layerDepth, drawStackNumber, color);

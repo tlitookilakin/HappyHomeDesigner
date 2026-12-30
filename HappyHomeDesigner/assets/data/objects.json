@@ -1,5 +1,5 @@
 {
-	"/MembershipCard": {
+	"{{ModId}}_MembershipCard": {
 		"DisplayName": "[LocalizedText Mods/{{ModId}}/Strings:item.card.name]",
 		"Description": "[LocalizedText Mods/{{ModId}}/Strings:item.card.desc]",
 		"Texture": "Mods/{{ModId}}/Catalogue",
@@ -10,7 +10,7 @@
 		"ExcludeFromRandomSale": true,
 		"ExcludeFromShippingCollection": true
 	},
-	"/HandCatalogue": {
+	"{{ModId}}_HandCatalogue": {
 		"DisplayName": "[LocalizedText Mods/{{ModId}}/Strings:item.portable.name]",
 		"Description": "[LocalizedText Mods/{{ModId}}/Strings:item.portable.desc]",
 		"Texture": "Mods/{{ModId}}/Catalogue",
