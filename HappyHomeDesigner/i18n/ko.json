@@ -70,12 +70,12 @@
 
 	"config.UiSkin.name": "UI 스킨",
 	"config.UiSkin.desc": "사용할 (공식 지원) UI 리컬러를 선택합니다. 리컬러 모드는 이 설정을 덮어쓸 수 있습니다.",
-	"skin.Auto": "자동",
-	"skin.Default": "기본(스타듀)",
-	"skin.Maraluna.OvergrownFloweryInterface": "무성한 꽃무늬",
-	"skin.ManaKirel.VintageInterface2": "빈티지 버전2",
-	"skin.DaisyNiko.EarthyRecolour": "데이지니코의 대지색 리컬러",
-	"skin.ManaKirel.VMI": "빈티지 버전1",
+	"condifg.Recolor.Auto": "자동",
+	"condifg.Recolor.Default": "기본(스타듀)",
+	"condifg.Recolor.Maraluna.OvergrownFloweryInterface": "무성한 꽃무늬",
+	"condifg.Recolor.ManaKirel.VintageInterface2": "빈티지 버전2",
+	"condifg.Recolor.DaisyNiko.EarthyRecolour": "데이지니코의 대지색 리컬러",
+	"condifg.Recolor.ManaKirel.VMI": "빈티지 버전1",
 
 	"config.EasierTrashCatalogue.name": "쓰레기 카탈로그 쉽게",
 	"config.EasierTrashCatalogue.desc": "쓰레기 카탈로그를 더 쉽게 얻을 수 있게 합니다.",
