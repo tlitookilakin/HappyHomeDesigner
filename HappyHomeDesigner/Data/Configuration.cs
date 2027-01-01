@@ -138,7 +138,16 @@ public partial class Configuration
 	internal static void Setup(IModHelper Helper, IManifest Manifest)
 	{
 		helper = Helper;
-		Cfg = helper.ReadConfig<Configuration>().Register(Helper, Manifest);
+		try
+		{
+			Cfg = helper.ReadConfig<Configuration>();
+		}
+		catch
+		{
+			Cfg = new();
+			helper.WriteConfig(Cfg);
+		}
+		Cfg.Register(Helper, Manifest);
 	}
 
 	private static string GetAutoSkin()
