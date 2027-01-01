@@ -9,7 +9,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Version>2.7.1</Version>
+		<Version>2.7.2</Version>
 		<Authors>tlitookilakin</Authors>
 		<Name>Happy Home Designer</Name>
 		<UniqueID>tlitookilakin.HappyHomeDesigner</UniqueID>
@@ -24,7 +24,7 @@
 		<PackageReference Include="Leclair.Stardew.ModManifestBuilder" Version="2.4.1" PrivateAssets="All" />
 		<PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
 		<PackageReference Include="Pathoschild.Stardew.ModTranslationClassBuilder" Version="2.2.1" PrivateAssets="All" />
-		<PackageReference Include="tlitookilakin.StarModGen" Version="1.1.6" ExcludeAssets="runtime" PrivateAssets="all">
+		<PackageReference Include="tlitookilakin.StarModGen" Version="1.2.0" ExcludeAssets="runtime" PrivateAssets="all">
 			<IncludeAssets>compile; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<Reference Include="Newtonsoft.Json" HintPath="$(GamePath)\smapi-internal\Newtonsoft.Json.dll" private="false" />
