@@ -15,6 +15,8 @@ internal static class IdConstants
 	public const string FAIRY_MAIL = MOD_ID + "_FairyMail";
 	public const string BLUEPRINT_ID = MOD_ID + "_BlueprintBook";
 	public const string DYNAMIC_PATH = "Mods/" + MOD_ID + "/DynamicTexture";
+	public const string COLLECTOR_MAIL = MOD_ID + "_CollectorMail";
+	public const string DELUXE_MAIL = MOD_ID + "_DeluxeMail";
 
 	public static Configuration Config => Configuration.Cfg;
 }

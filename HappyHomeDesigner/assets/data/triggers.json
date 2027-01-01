@@ -1,0 +1,33 @@
+﻿[
+	{
+		"Id": "{{ModId}}_CollectionStarted",
+		"Trigger": "DayStarted",
+		"SkipPermanentlyCondition": "ANY \"{{ModId}}_RARE_CATALOGUES All\" \"PLAYER_HAS_MAIL Current {{ModId}}_CardMail\"",
+		"Condition": "{{ModId}}_RARE_CATALOGUES Any",
+		"Action": "AddMail Current {{ModId}}_CollectorMail now",
+		"MarkActionApplied": true
+	},
+	{
+		"Id": "{{ModId}}_CollectionComplete",
+		"Trigger": "DayStarted",
+		"SkipPermanentlyCondition": "PLAYER_HAS_MAIL Current {{ModId}}_CardMail",
+		"Condition": "{{ModId}}_RARE_CATALOGUES All",
+		"Action": "AddMail Current {{ModId}}_CardMail now",
+		"MarkActionApplied": true
+	},
+	{
+		"Id": "{{ModId}}_GotBothCatalogues",
+		"Trigger": "DayStarted",
+		"Condition": "ANY \"PLAYER_HAS_ITEM Current (F)1226\" \"PLAYER_STAT Current (F)1226 1\", ANY \"PLAYER_HAS_ITEM Current (F)1308\" \"PLAYER_STAT Current (F)1308 1\"",
+		"Action": "AddMail Current {{ModId}}_DeluxeMail now",
+		"MarkActionApplied": true
+	},
+	{
+		"Id": "{{ModId}}_FairyDustHint",
+		"Trigger": "DayStarted",
+		"SkipPermanentlyCondition": "PLAYER_HAS_MAIL Current {{ModId}}_FairyMail",
+		"Condition": "ANY \"PLAYER_HAS_ITEM Current {{ModId}}_DeluxeCatalogue\" \"PLAYER_STAT Current {{ModId}}_DeluxeCatalogue 1\"",
+		"Action": "AddMail Current {{ModId}}_FairyMail now",
+		"MarkActionApplied": true
+	}
+]

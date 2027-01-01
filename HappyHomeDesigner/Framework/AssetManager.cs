@@ -77,7 +77,15 @@ public partial class AssetManager
 			);
 
 			data.TryAdd(FAIRY_MAIL,
-				$"[letterbg 2]{I18n.Mail_FairyDust_Text()}[#]{I18n.Mail_FairyDust_Name()}"
+				$"[textcolor cyan][letterbg 2]^{I18n.Mail_FairyDust_Text()}[#]{I18n.Mail_FairyDust_Name()}"
+			);
+
+			data.TryAdd(COLLECTOR_MAIL,
+				$"[letterbg Mods/{MOD_ID}/Mail 0]^{I18n.Mail_StartCollection_Text()}[#]{I18n.Mail_StartCollection_Name()}"
+			);
+
+			data.TryAdd(DELUXE_MAIL,
+				$"{I18n.Mail_CombineCatalogs_Text()}%item id (F){CATALOGUE_ID} 1 %%[#]{I18n.Mail_CombineCatalogs_Name()}"
 			);
 		}
 	}

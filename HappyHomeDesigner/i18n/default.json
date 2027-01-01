@@ -122,5 +122,9 @@
 	"config.AllowOverlap.name": "Allow Overlap",
 	"config.AllowOverlap.desc": "When enabled, allows overlapping furniture and layer rugs and wall decor.",
 	"config.ReduceMotion.name": "Reduce Motion",
-	"config.ReduceMotion.desc": "Reduce cosmetic animations"
+	"config.ReduceMotion.desc": "Reduce cosmetic animations",
+	"mail.combineCatalogs.name": "Home Designer Catalogue",
+	"mail.combineCatalogs.text": "Hey @!^Pierre mentioned that you'd purchased a wallpaper catalogue. I thought you might want to know that the furniture catalogue I sold you is actually shipped by the same company, so you can combine them to save space. Just make sure to get the product numbers right!^Here's an extra if you need it.^\t-Robin",
+	"mail.startCollection.name": "Mysterious Invitation",
+	"mail.startCollection.text": "It appears you've recently acquired a rare furniture collection. Prove that you have what it takes to become a true collector, and The Society will reward your efforts. We will be watching your future with great interest."
 }

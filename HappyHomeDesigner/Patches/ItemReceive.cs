@@ -28,9 +28,14 @@ namespace HappyHomeDesigner.Patches
 						() => __instance.holdUpItemThenMessage(item, true)
 					);
 					break;
+
 				case "(O)" + PORTABLE_ID:
 					__instance.removeItemFromInventory(item);
 					__instance.addItemToInventory(ItemRegistry.Create("(T)" + PORTABLE_ID));
+					break;
+
+				default:
+					CollectorMailHelper.CheckAndMark(item.QualifiedItemId, __instance);
 					break;
 			}
 		}

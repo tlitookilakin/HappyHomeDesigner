@@ -37,6 +37,7 @@
 		<AdditionalFiles Include="assets/data/furniture.json" GameAssetMerge="Data/Furniture" />
 		<AdditionalFiles Include="assets/data/objects.json" GameAssetMerge="Data/Objects" />
 		<AdditionalFiles Include="assets/data/powers.json" GameAssetMerge="Data/Powers" />
+		<AdditionalFiles Include="assets/data/triggers.json" GameAssetMerge="Data/TriggerActions" />
 		<AdditionalFiles Include="assets/data/tools.json" GameAssetMerge="Data/Tools" />
 		<AdditionalFiles Include="assets/textures/mail.png" GameAssetLoad="/Mail" />
 	</ItemGroup>
