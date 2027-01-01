@@ -71,7 +71,7 @@ namespace HappyHomeDesigner.Patches
 			);
 		}
 
-		[HarmonyPriority(0)]
+		[HarmonyPriority(Priority.First)]
 		private static IEnumerable<CodeInstruction> InjectDepth(IEnumerable<CodeInstruction> source)
 		{
 			var il = new CodeMatcher(source);
